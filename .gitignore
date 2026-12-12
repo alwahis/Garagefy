@@ -127,3 +127,12 @@ garagefy_essential/
 
 # Local Netlify folder
 .netlify
+
+
+
+
+# Database, environment, and log artifacts
+*.db
+backend/.env
+backend/garagefy.db
+backend/logs/

@@ -1,12 +1,11 @@
 import React from 'react';
-import { 
-  Box, 
-  Container, 
-  Heading, 
-  VStack, 
-  Text, 
+import {
+  Box,
+  Container,
+  Heading,
+  VStack,
+  Text,
   Button,
-  useBreakpointValue, 
   Icon,
   Badge,
   Image,
@@ -16,17 +15,15 @@ import {
 } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
 import { FaCar, FaCamera, FaEnvelope, FaCheckCircle, FaArrowRight } from 'react-icons/fa';
-import { MdDirectionsCar } from 'react-icons/md';
 import { useLanguage } from '../i18n/LanguageContext';
 
 const Home = () => {
   const navigate = useNavigate();
-  const isMobile = useBreakpointValue({ base: true, md: false });
   const { t } = useLanguage();
 
   return (
-    <Box 
-      bg="#FFD700" 
+    <Box
+      bg="#FFD700"
       minH="100vh"
       position="relative"
       overflow="hidden"
@@ -55,11 +52,11 @@ const Home = () => {
 
       <Container maxW="container.xl" py={{ base: 6, md: 12 }} position="relative" zIndex={1}>
         <VStack spacing={{ base: 8, md: 12 }} align="center">
-          
+
           {/* Hero Section - Mobile Optimized */}
           <VStack spacing={4} textAlign="center" w="100%" pt={{ base: 4, md: 8 }}>
             {/* Logo */}
-            <Image 
+            <Image
               src="/garagefy-logo.svg"
               alt="Garagefy"
               maxW={{ base: "180px", md: "280px" }}
@@ -70,8 +67,8 @@ const Home = () => {
             />
 
             {/* Main Headline - Larger on mobile */}
-            <Heading 
-              as="h1" 
+            <Heading
+              as="h1"
               fontSize={{ base: "4xl", md: "5xl", lg: "6xl" }}
               fontWeight="black"
               lineHeight="1.1"
@@ -85,9 +82,9 @@ const Home = () => {
             </Heading>
 
             {/* Subheadline */}
-            <Text 
-              fontSize={{ base: "xl", md: "2xl" }} 
-              color="#1A202C" 
+            <Text
+              fontSize={{ base: "xl", md: "2xl" }}
+              color="#1A202C"
               fontWeight="semibold"
               px={4}
             >
@@ -95,7 +92,7 @@ const Home = () => {
             </Text>
 
             {/* Save Badge */}
-            <Badge 
+            <Badge
               fontSize={{ base: "xl", md: "2xl" }}
               px={{ base: 6, md: 8 }}
               py={{ base: 3, md: 4 }}
@@ -145,9 +142,9 @@ const Home = () => {
             >
               {t('homeCtaButton')}
             </Button>
-            
-            <Text 
-              textAlign="center" 
+
+            <Text
+              textAlign="center"
               fontSize={{ base: "sm", md: "md" }}
               color="#1A202C"
               mt={3}
@@ -197,9 +194,9 @@ const Home = () => {
                   color="white"
                   fontWeight="black"
                 >
-                  STEP 1
+                  {t('homeStep1Badge')}
                 </Badge>
-                <Text 
+                <Text
                   fontSize={{ base: "lg", md: "xl" }}
                   fontWeight="bold"
                   color="#1A202C"
@@ -207,7 +204,7 @@ const Home = () => {
                 >
                   {t('homeStep1Title')}
                 </Text>
-                <Text 
+                <Text
                   fontSize={{ base: "md", md: "lg" }}
                   color="gray.600"
                   textAlign="center"
@@ -235,9 +232,9 @@ const Home = () => {
                   color="white"
                   fontWeight="black"
                 >
-                  STEP 2
+                  {t('homeStep2Badge')}
                 </Badge>
-                <Text 
+                <Text
                   fontSize={{ base: "lg", md: "xl" }}
                   fontWeight="bold"
                   color="#1A202C"
@@ -245,7 +242,7 @@ const Home = () => {
                 >
                   {t('homeStep2Title')}
                 </Text>
-                <Text 
+                <Text
                   fontSize={{ base: "md", md: "lg" }}
                   color="gray.600"
                   textAlign="center"
@@ -273,9 +270,9 @@ const Home = () => {
                   color="white"
                   fontWeight="black"
                 >
-                  STEP 3
+                  {t('homeStep3Badge')}
                 </Badge>
-                <Text 
+                <Text
                   fontSize={{ base: "lg", md: "xl" }}
                   fontWeight="bold"
                   color="#1A202C"
@@ -283,7 +280,7 @@ const Home = () => {
                 >
                   {t('homeStep3Title')}
                 </Text>
-                <Text 
+                <Text
                   fontSize={{ base: "md", md: "lg" }}
                   color="gray.600"
                   textAlign="center"
@@ -335,15 +332,15 @@ const Home = () => {
           >
             <HStack spacing={2} bg="white" px={6} py={3} borderRadius="full" boxShadow="md">
               <Icon as={FaCheckCircle} color="green.500" boxSize={5} />
-              <Text fontWeight="bold" color="#1A202C">100% Free</Text>
+              <Text fontWeight="bold" color="#1A202C">{t('homeTrustBadgeFree')}</Text>
             </HStack>
             <HStack spacing={2} bg="white" px={6} py={3} borderRadius="full" boxShadow="md">
               <Icon as={FaCheckCircle} color="green.500" boxSize={5} />
-              <Text fontWeight="bold" color="#1A202C">No Obligation</Text>
+              <Text fontWeight="bold" color="#1A202C">{t('homeTrustBadgeNoObligation')}</Text>
             </HStack>
             <HStack spacing={2} bg="white" px={6} py={3} borderRadius="full" boxShadow="md">
               <Icon as={FaCheckCircle} color="green.500" boxSize={5} />
-              <Text fontWeight="bold" color="#1A202C">2 Days Response</Text>
+              <Text fontWeight="bold" color="#1A202C">{t('homeTrustBadge2Days')}</Text>
             </HStack>
           </Flex>
 

@@ -4,14 +4,15 @@ from datetime import datetime, timedelta
 
 from ...models.quote import Quote, QuoteCreate, QuoteUpdate, QuoteSummary
 from ...services.quote_service import quote_service
+from ...core.auth import require_admin_api_key
 
-router = APIRouter(prefix="/api/quotes", tags=["quotes"])
+router = APIRouter(prefix="/quotes", tags=["quotes"], dependencies=[Depends(require_admin_api_key)])
 
 @router.post("/", response_model=Quote, status_code=status.HTTP_201_CREATED)
 async def create_quote(quote: QuoteCreate):
     """
     Create a new quote for a service request
-    
+
     - **request_id**: ID of the service request
     - **customer_id**: ID of the customer
     - **customer_name**: Name of the customer
@@ -56,7 +57,7 @@ async def get_quotes_by_request(request_id: str):
 async def update_quote(quote_id: str, update_data: QuoteUpdate):
     """
     Update a quote
-    
+
     - **status**: New status of the quote (optional)
     - **amount**: Updated quote amount (optional)
     - **notes**: Updated notes (optional)
@@ -81,11 +82,11 @@ async def get_quote_summary(request_id: str):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No quotes found for request {request_id}"
         )
-    
+
     # Get customer details from the first quote
     customer_name = quotes[0].customer_name if quotes else ""
     customer_email = quotes[0].customer_email if quotes else ""
-    
+
     return QuoteSummary(
         request_id=request_id,
         customer_name=customer_name,

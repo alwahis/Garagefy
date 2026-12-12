@@ -77,6 +77,7 @@ logger.info("Starting Garagefy API server")
 from sqlalchemy.exc import SQLAlchemyError
 from . import models, schemas
 from .core.database import get_db, engine
+from .core.auth import require_admin_api_key
 from .api.endpoints import service_requests, quotes  # Import routers
 from pydantic import BaseModel
 from dotenv import load_dotenv
@@ -204,22 +205,22 @@ async def root() -> Dict[str, str]:
 async def health_check() -> Dict[str, Any]:
     """Health check endpoint with service status"""
     from app.services.scheduler_service import scheduler_service
-    
+
     health_status = {
         "status": "healthy",
         "scheduler": scheduler_service.get_status(),
         "timestamp": datetime.now().isoformat()
     }
-    
+
     return health_status
 
-@app.post("/api/debug/check-emails")
+@app.post("/api/debug/check-emails", dependencies=[Depends(require_admin_api_key)])
 async def debug_check_emails() -> Dict[str, Any]:
     """Manually trigger email check for debugging"""
     from app.services.email_monitor_service import email_monitor_service
-    
+
     logger.info("🔍 Manual email check triggered via debug endpoint")
-    
+
     try:
         result = await email_monitor_service.check_and_process_new_emails(mark_as_read=False)
         logger.info(f"📊 Email check result: {result}")
@@ -235,17 +236,17 @@ async def debug_check_emails() -> Dict[str, Any]:
             "error": str(e)
         }
 
-@app.post("/api/test/write-received-email")
+@app.post("/api/test/write-received-email", dependencies=[Depends(require_admin_api_key)])
 async def test_write_received_email() -> Dict[str, Any]:
     """Test endpoint to write a record to the Received Email table"""
     from app.services.baserow_service import BaserowService
     from datetime import datetime, timezone
-    
+
     logger.info("🧪 Test write to Received Email table triggered")
-    
+
     try:
         baserow = BaserowService()
-        
+
         # Prepare test email data
         test_vin = "1HGBH41JXMN109186"  # Valid VIN format
         test_email_data = {
@@ -254,16 +255,16 @@ async def test_write_received_email() -> Dict[str, Any]:
             'body': 'This is a test email to verify the Received Email table is working.\n\nQuote: EUR 450\n\nTest Garage',
             'received_at': datetime.now(timezone.utc).isoformat()
         }
-        
+
         logger.info(f"Writing test record with VIN: {test_vin}")
-        
+
         # Write to Received Email table
         result = baserow.store_received_email(test_email_data, vin=test_vin)
-        
+
         if result.get('success'):
             record_id = result.get('data', {}).get('id')
             logger.info(f"✅ SUCCESS: Created record {record_id} in Received Email table")
-            
+
             return {
                 "success": True,
                 "message": "Test record created successfully in Received Email table",
@@ -279,7 +280,7 @@ async def test_write_received_email() -> Dict[str, Any]:
                 "success": False,
                 "error": error
             }
-            
+
     except Exception as e:
         logger.error(f"❌ Exception in test_write_received_email: {str(e)}", exc_info=True)
         return {
