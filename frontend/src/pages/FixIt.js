@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { 
-  Box, 
-  Heading, 
-  Text, 
-  VStack, 
-  Button, 
+import {
+  Box,
+  Heading,
+  Text,
+  VStack,
+  Button,
   Input,
   Textarea,
   FormControl,
@@ -46,7 +46,7 @@ const FixIt = () => {
     images: [],
     consent: false
   });
-  
+
   const [previewImages, setPreviewImages] = useState([]);
   const { isOpen, onOpen, onClose } = useDisclosure();
   const [selectedImage, setSelectedImage] = useState(null);
@@ -55,12 +55,12 @@ const FixIt = () => {
   const isSubmittingRef = useRef(false);
   const requestIdRef = useRef('');
   const toast = useToast();
-  
+
   const textColor = useColorModeValue('gray.800', 'white');
   const cardBg = useColorModeValue('white', 'gray.700');
   const borderColor = useColorModeValue('gray.200', 'gray.600');
-  
-  
+
+
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({
@@ -68,7 +68,7 @@ const FixIt = () => {
       [name]: value
     }));
   };
-  
+
   const clearForm = () => {
     setFormData({
       name: '',
@@ -83,59 +83,59 @@ const FixIt = () => {
     });
     setPreviewImages([]);
   };
-  
+
   const carBrands = [
     'Audi', 'BMW', 'Mercedes-Benz', 'Volkswagen', 'Opel', 'Ford', 'Peugeot',
     'Renault', 'Citroën', 'Fiat', 'Toyota', 'Honda', 'Nissan', 'Mazda',
     'Hyundai', 'Kia', 'Volvo', 'SEAT', 'Skoda', 'Dacia', 'Tesla', 'Other'
   ];
-  
+
   const validateVIN = (vin) => {
     // VIN must be 17 alphanumeric characters, excluding I, O, Q
     const vinRegex = /^[A-HJ-NPR-Z0-9]{17}$/;
     return vinRegex.test(vin.toUpperCase());
   };
-  
+
   const handleImageUpload = (e) => {
     const files = Array.from(e.target.files);
-    
+
     // Check total image count (max 5)
     if (formData.images.length + files.length > 5) {
       toast({
-        title: 'Too many images',
-        description: 'You can upload a maximum of 5 images',
+        title: t('fixItErrTooManyImagesTitle'),
+        description: t('fixItErrTooManyImagesDesc'),
         status: 'error',
         duration: 5000,
         isClosable: true,
       });
       return;
     }
-    
+
     files.forEach(file => {
       // Check file size (max 10MB)
       if (file.size > 10 * 1024 * 1024) {
         toast({
-          title: 'File too large',
-          description: `${file.name} is larger than 10MB`,
+          title: t('fixItErrFileTooLargeTitle'),
+          description: t('fixItErrFileTooLargeDesc').replace('{fileName}', file.name),
           status: 'error',
           duration: 5000,
           isClosable: true,
         });
         return;
       }
-      
+
       // Check file type (JPEG/PNG/WebP)
       if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
         toast({
-          title: 'Invalid file type',
-          description: `${file.name} is not a JPEG, PNG, or WebP image`,
+          title: t('fixItErrInvalidFileTypeTitle'),
+          description: t('fixItErrInvalidFileTypeDesc').replace('{fileName}', file.name),
           status: 'error',
           duration: 5000,
           isClosable: true,
         });
         return;
       }
-      
+
       const reader = new FileReader();
       reader.onload = () => {
         if (reader.readyState === 2) {
@@ -149,7 +149,7 @@ const FixIt = () => {
       reader.readAsDataURL(file);
     });
   };
-  
+
   const removeImage = (index) => {
     setPreviewImages(prev => prev.filter((_, i) => i !== index));
     setFormData(prev => ({
@@ -160,45 +160,45 @@ const FixIt = () => {
 
   const validateForm = () => {
     const errors = [];
-    
+
     if (!formData.name.trim()) {
-      errors.push('Full name is required');
+      errors.push(t('fixItErrNameRequired'));
     }
-    
+
     if (!formData.email.trim()) {
-      errors.push('Email is required');
+      errors.push(t('fixItErrEmailRequired'));
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      errors.push('Email is invalid');
+      errors.push(t('fixItErrEmailInvalid'));
     }
-    
+
     if (!formData.carBrand) {
-      errors.push('Car brand is required');
+      errors.push(t('fixItErrCarBrandRequired'));
     }
-    
+
     if (!formData.vin.trim()) {
-      errors.push('VIN is required');
+      errors.push(t('fixItErrVinRequired'));
     } else if (!validateVIN(formData.vin)) {
-      errors.push('VIN must be 17 alphanumeric characters (excluding I, O, Q)');
+      errors.push(t('fixItVinError'));
     }
-    
+
     if (!formData.plateNumber.trim()) {
-      errors.push('License plate number is required');
+      errors.push(t('fixItErrPlateRequired'));
     }
-    
+
     if (formData.images.length === 0) {
-      errors.push('At least 1 damage photo is required');
+      errors.push(t('fixItErrPhotosRequired'));
     }
-    
+
     if (!formData.consent) {
-      errors.push('You must consent to data processing');
+      errors.push(t('fixItErrConsentRequired'));
     }
-    
+
     return errors;
   };
 
   const handleSubmit = async (e) => {
     console.log('Form submission started');
-    
+
     // Prevent default form submission
     if (e && typeof e.preventDefault === 'function') {
       e.preventDefault();
@@ -206,27 +206,27 @@ const FixIt = () => {
     } else {
       console.warn('Event object missing preventDefault method');
     }
-    
+
     // Prevent double submission
     if (isSubmittingRef.current) {
       console.warn('Prevented duplicate submission');
       return;
     }
-    
+
     // Set submitting state early
     isSubmittingRef.current = true;
     setIsSubmitting(true);
-    
+
     try {
       // Validate form
       console.log('Validating form...');
       const errors = validateForm();
       if (errors.length > 0) {
         console.warn('Form validation errors:', errors);
-        
+
         // Show a single toast with all errors
         toast({
-          title: 'Please complete all required fields',
+          title: t('fixItErrCompleteRequired'),
           description: (
             <Box>
               {errors.map((error, idx) => (
@@ -239,18 +239,18 @@ const FixIt = () => {
           isClosable: true,
           position: 'top',
         });
-        
+
         isSubmittingRef.current = false;
         setIsSubmitting(false);
         return;
       }
-      
+
       console.log('Form validation passed');
-      
+
       // Generate a unique request ID for this submission
       requestIdRef.current = `req_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
       console.log('Generated request ID:', requestIdRef.current);
-      
+
       // Prepare form data
       const formDataToSend = new FormData();
       formDataToSend.append('name', formData.name);
@@ -276,9 +276,9 @@ const FixIt = () => {
         notes: formData.notes,
         imagesCount: formData.images.length
       });
-      
+
       console.log('About to POST to:', `${config.API_BASE_URL}${config.ENDPOINTS.SERVICE_REQUESTS}`);
-      
+
       // Send the request to our backend API
       const response = await axios({
         method: 'post',
@@ -291,18 +291,18 @@ const FixIt = () => {
           // Let the browser set the Content-Type header with the correct boundary
         }
       });
-      
+
       console.log('Server response:', response.data);
-      
+
       // Show success message
       toast({
-        title: 'Success!',
-        description: 'Your service request has been submitted successfully.',
+        title: t('fixItSuccessTitle'),
+        description: t('fixItSuccessDesc'),
         status: 'success',
         duration: 5000,
         isClosable: true,
       });
-      
+
       // Clear the form
       clearForm();
     } catch (error) {
@@ -316,20 +316,20 @@ const FixIt = () => {
           headers: error.config.headers
         } : null
       });
-      
+
       // Show error toast
-      let errorMessage = 'Failed to submit form. Please try again.';
-      
+      let errorMessage = t('fixItSubmitFailed');
+
       if (error.response) {
-        errorMessage = error.response.data?.detail || 
-                      error.response.data?.message || 
-                      `Server responded with status ${error.response.status}`;
+        errorMessage = error.response.data?.detail ||
+                      error.response.data?.message ||
+                      t('fixItServerStatus').replace('{status}', error.response.status);
       } else if (error.request) {
-        errorMessage = 'No response from server. Please check your connection.';
+        errorMessage = t('fixItNetworkError');
       }
-      
+
       toast({
-        title: 'Error',
+        title: t('fixItErrorTitle'),
         description: errorMessage,
         status: 'error',
         duration: 10000,
@@ -361,7 +361,7 @@ const FixIt = () => {
     };
     checkHealth();
   }, []);
-  
+
   return (
     <Box bg="#FFD700" minH="100vh" p={4} position="relative" overflow="hidden">
       {/* Background Car Body Shop Imagery - Subtle Shadows */}
@@ -425,17 +425,17 @@ const FixIt = () => {
       >
         🚗
       </Box>
-      
+
       <Box maxW="900px" mx="auto" position="relative" zIndex={1}>
-        <VStack 
-          spacing={8} 
+        <VStack
+          spacing={8}
           align="stretch"
         >
           {/* Main Form */}
-          <Box 
-            bg="white" 
-            p={{ base: 6, md: 10 }} 
-            borderRadius="2xl" 
+          <Box
+            bg="white"
+            p={{ base: 6, md: 10 }}
+            borderRadius="2xl"
             boxShadow="0 20px 60px rgba(0,0,0,0.15)"
             border="3px solid"
             borderColor="#0078D4"
@@ -508,7 +508,7 @@ const FixIt = () => {
               </FormControl>
 
               <FormControl isRequired>
-                <FormLabel>License Plate Number</FormLabel>
+                <FormLabel>{t('fixItPlateNumber')}</FormLabel>
                 <InputGroup>
                   <InputLeftElement pointerEvents="none">
                     <Icon as={FaCar} color="gray.400" />
@@ -518,7 +518,7 @@ const FixIt = () => {
                     name="plateNumber"
                     value={formData.plateNumber}
                     onChange={handleChange}
-                    placeholder="e.g., AB123CD"
+                    placeholder={t('fixItPlatePlaceholder')}
                     pl={10}
                     maxLength="15"
                   />
@@ -534,7 +534,7 @@ const FixIt = () => {
                   placeholder={t('fixItCarBrandPlaceholder')}
                 >
                   {carBrands.map(brand => (
-                    <option key={brand} value={brand}>{brand}</option>
+                    <option key={brand} value={brand}>{brand === 'Other' ? t('fixItCarBrandOther') : brand}</option>
                   ))}
                 </Select>
               </FormControl>
@@ -557,7 +557,7 @@ const FixIt = () => {
                   />
                 </InputGroup>
                 <FormErrorMessage>
-                  VIN must be 17 alphanumeric characters (excluding I, O, Q)
+                  {t('fixItVinError')}
                 </FormErrorMessage>
               </FormControl>
 
@@ -581,7 +581,7 @@ const FixIt = () => {
                   w="100%"
                   isDisabled={formData.images.length >= 5}
                 >
-                  {formData.images.length === 0 ? t('fixItPhotos') : `Choose More Images (${formData.images.length}/5)`}
+                  {formData.images.length === 0 ? t('fixItPhotos') : t('fixItChooseMoreImages').replace('{count}', formData.images.length)}
                 </Button>
                 {previewImages.length > 0 && (
                   <SimpleGrid columns={[2, 3, 4]} spacing={4} mt={4}>
@@ -589,7 +589,7 @@ const FixIt = () => {
                       <Box key={index} position="relative">
                         <Image
                           src={src}
-                          alt={`Preview ${index + 1}`}
+                          alt={t('fixItPreviewAlt').replace('{index}', index + 1)}
                           borderRadius="md"
                           boxSize="100px"
                           objectFit="cover"
@@ -634,11 +634,11 @@ const FixIt = () => {
               </FormControl>
 
               <FormControl isRequired>
-                <Box 
-                  p={6} 
-                  bg="yellow.100" 
-                  borderRadius="lg" 
-                  border="3px solid" 
+                <Box
+                  p={6}
+                  bg="yellow.100"
+                  borderRadius="lg"
+                  border="3px solid"
                   borderColor="#0078D4"
                   boxShadow="0 4px 12px rgba(30,136,229,0.2)"
                 >
@@ -664,11 +664,11 @@ const FixIt = () => {
                 </Box>
               </FormControl>
 
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 bg="#0078D4"
                 color="white"
-                size="lg" 
+                size="lg"
                 width="full"
                 mt={6}
                 py={8}
@@ -677,7 +677,7 @@ const FixIt = () => {
                 borderRadius="full"
                 isLoading={isSubmitting}
                 loadingText={t('fixItSubmitting')}
-                _hover={{ 
+                _hover={{
                   bg: "#1565C0",
                   transform: "translateY(-2px)",
                   boxShadow: "0 12px 30px rgba(30,136,229,0.5)"
@@ -688,11 +688,11 @@ const FixIt = () => {
               >
                 {t('fixItSubmit')} →
               </Button>
-              
+
               {/* Trust Badge */}
               <Box textAlign="center" mt={6}>
                 <Text fontSize="sm" color="gray.600">
-                  🔒 Your information is secure and will only be shared with certified body shops
+                  {t('fixItSecurityNote')}
                 </Text>
               </Box>
           </VStack>
@@ -705,9 +705,9 @@ const FixIt = () => {
               <ModalHeader>{t('fixItPhotos')}</ModalHeader>
               <ModalCloseButton />
               <ModalBody p={4} display="flex" justifyContent="center">
-                <Image 
-                  src={selectedImage} 
-                  alt="Full size preview" 
+                <Image
+                  src={selectedImage}
+                  alt={t('fixItFullPreviewAlt')}
                   maxH="70vh"
                   objectFit="contain"
                 />
@@ -716,34 +716,34 @@ const FixIt = () => {
           </Modal>
 
           {/* Bottom CTA Section */}
-          <Box 
-            bg="#0078D4" 
-            p={{ base: 8, md: 12 }} 
+          <Box
+            bg="#0078D4"
+            p={{ base: 8, md: 12 }}
             borderRadius="2xl"
             textAlign="center"
             boxShadow="0 20px 60px rgba(30,136,229,0.4)"
           >
             <Heading size="xl" color="white" mb={4}>
-              Why Choose Garagefy for Body Repairs?
+              {t('fixItWhyTitle')}
             </Heading>
             <Text fontSize="lg" color="whiteAlpha.900" mb={6} maxW="700px" mx="auto">
-              We connect you with multiple certified body shops in Luxembourg for dents, scratches, and collision repairs - ensuring you get the best price for quality work. No more overpaying!
+              {t('fixItWhyDesc')}
             </Text>
             <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
               <VStack>
                 <Text fontSize="3xl">🎯</Text>
-                <Text fontWeight="bold" color="white">Compare Prices</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">Get multiple quotes to compare</Text>
+                <Text fontWeight="bold" color="white">{t('fixItWhyCompareTitle')}</Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhyCompareDesc')}</Text>
               </VStack>
               <VStack>
                 <Text fontSize="3xl">⭐</Text>
-                <Text fontWeight="bold" color="white">Quality Guaranteed</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">All shops are certified</Text>
+                <Text fontWeight="bold" color="white">{t('fixItWhyQualityTitle')}</Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhyQualityDesc')}</Text>
               </VStack>
               <VStack>
                 <Text fontSize="3xl">💵</Text>
-                <Text fontWeight="bold" color="white">Save Money</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">Up to 70% savings</Text>
+                <Text fontWeight="bold" color="white">{t('fixItWhySaveTitle')}</Text>
+                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhySaveDesc')}</Text>
               </VStack>
             </SimpleGrid>
           </Box>
