@@ -2,9 +2,11 @@ from fastapi import APIRouter, HTTPException, status, BackgroundTasks, Depends
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel
 import logging
+import os
 from ...services.email_monitor_service import email_monitor_service
 from ...services.customer_response_service import customer_response_service
 from ...services.scheduler_service import scheduler_service
+from ...services.email_service import email_service
 from ...core.auth import require_admin_api_key
 
 router = APIRouter()
@@ -190,3 +192,35 @@ async def import_garages(garages: List[GarageImport]) -> Dict[str, Any]:
         'errors': sum(r['status'] == 'error' for r in results),
         'results': results,
     }
+
+
+class TestEmailRequest(BaseModel):
+    to_email: Optional[str] = None
+    subject: Optional[str] = "Garagefy Resend Email Verification"
+
+
+@router.post("/fix-it/test-email", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def test_outbound_email(req: Optional[TestEmailRequest] = None) -> Dict[str, Any]:
+    """Admin: send a test outbound email via Resend HTTPS API."""
+    payload = req or TestEmailRequest()
+    from_email = os.getenv("EMAIL_ADDRESS", "info@garagefy.app").strip() or "info@garagefy.app"
+    target_email = (payload.to_email or from_email).strip()
+    subject = (payload.subject or "Garagefy Resend Email Verification").strip()
+    result = await email_service.send_email_detailed(
+        to_emails=[target_email],
+        subject=subject,
+        html_content="<p>Garagefy outbound + inbound email verification test.</p>",
+    )
+    return {
+        "success": bool(result.get("success")),
+        "from_email": from_email,
+        "to_email": target_email,
+        "id": result.get("id"),
+        "error": result.get("error"),
+    }
+
+
+@router.get("/fix-it/inbox-recent", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def get_recent_inbox_emails() -> Dict[str, Any]:
+    """Admin: list recent received emails from Resend inbound receiving API."""
+    return await email_monitor_service.list_recent_received_emails(limit=10)

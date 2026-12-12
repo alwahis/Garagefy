@@ -287,3 +287,33 @@ async def test_write_received_email() -> Dict[str, Any]:
             "success": False,
             "error": str(e)
         }
+
+
+@app.post("/api/webhooks/resend")
+async def resend_inbound_webhook(request: Request) -> Dict[str, Any]:
+    """Public webhook endpoint for Resend email.received events."""
+    try:
+        payload = await request.json()
+    except Exception:
+        raise HTTPException(status_code=400, detail="Invalid JSON payload")
+
+    event_type = payload.get("type")
+    if event_type != "email.received":
+        return {"received": True, "ignored": True, "type": event_type}
+
+    data = payload.get("data") or {}
+    email_id = data.get("email_id") or data.get("id")
+    if not email_id:
+        return {"received": True, "ignored": True, "reason": "missing_email_id"}
+
+    try:
+        from .services.email_monitor_service import email_monitor_service
+        from .services.customer_response_service import customer_response_service
+
+        res = await email_monitor_service.process_resend_email_by_id(email_id, mark_as_read=True)
+        if res.get("processed"):
+            await customer_response_service.check_and_send_customer_responses()
+        return {"received": True, "result": res}
+    except Exception as e:
+        logger.error(f"Error processing Resend webhook for email_id={email_id}: {str(e)}", exc_info=True)
+        return {"received": False, "error": str(e)}
