@@ -24,7 +24,6 @@ const Navbar = () => {
     { code: 'lb', name: 'Lëtzebuergesch', flag: '🇱🇺' }
   ];
 
-  const currentLang = languages.find(lang => lang.code === language);
 
   return (
     <Box as="nav" bg="#FFD700" color="#1A202C" boxShadow="0 2px 10px rgba(0,0,0,0.1)" position="sticky" top="0" zIndex="999">
@@ -33,7 +32,7 @@ const Navbar = () => {
           {/* Logo */}
           <Box>
             <Link as={RouterLink} to="/" _hover={{ opacity: 0.8 }} display="flex" alignItems="center">
-              <Image 
+              <Image
                 src="/garagefy-logo.svg"
                 alt="Garagefy"
                 h={{ base: "30px", md: "40px" }}
@@ -54,7 +53,7 @@ const Navbar = () => {
               size="md"
               fontWeight="bold"
               display={{ base: 'none', md: 'flex' }}
-              _hover={{ 
+              _hover={{
                 bg: "#1565C0",
                 transform: "translateY(-2px)",
                 boxShadow: "0 4px 8px rgba(30,136,229,0.3)"
@@ -67,14 +66,13 @@ const Navbar = () => {
             {/* Language Selector */}
             <Select
               value={language}
-              onChange={(e) => {
-                console.log('Language changed to:', e.target.value);
-                changeLanguage(e.target.value);
-              }}
+              onChange={(e) => changeLanguage(e.target.value)}
               bg="white"
               borderColor="gray.300"
               size="md"
-              w={{ base: "auto", md: "160px" }}
+              w={{ base: "auto", md: "200px" }}
+              minW="175px"
+              whiteSpace="nowrap"
               icon={<FaChevronDown />}
               _hover={{ borderColor: "gray.400" }}
             >
@@ -98,7 +96,7 @@ const Navbar = () => {
             size="md"
             fontWeight="bold"
             w="100%"
-            _hover={{ 
+            _hover={{
               bg: "#1565C0",
             }}
           >
