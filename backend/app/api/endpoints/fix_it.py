@@ -1,5 +1,6 @@
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks, Depends
-from typing import Dict, Any
+from typing import Dict, Any, List, Optional
+from pydantic import BaseModel
 import logging
 from ...services.email_monitor_service import email_monitor_service
 from ...services.customer_response_service import customer_response_service
@@ -137,3 +138,55 @@ async def test_garages() -> Dict[str, Any]:
             'garages': [],
             'message': 'Failed to fetch garages from Baserow'
         }
+
+
+class GarageImport(BaseModel):
+    name: str
+    email: str
+    address: Optional[str] = ""
+    phone: Optional[str] = ""
+    website: Optional[str] = ""
+    reviews: Optional[str] = ""
+    specialties: Optional[str] = ""
+
+
+@router.post("/fix-it/garages/import", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def import_garages(garages: List[GarageImport]) -> Dict[str, Any]:
+    """Admin: bulk-add garages to the Baserow 'Fix it' table, skipping duplicates by email or name."""
+    from ...services.baserow_service import baserow_service as airtable_service
+    existing = airtable_service.get_fix_it_garages()
+    seen_emails = {(g.get('email') or '').strip().lower() for g in existing}
+    seen_names = {(g.get('name') or '').strip().lower() for g in existing}
+    results = []
+    for g in garages:
+        email = g.email.strip().lower()
+        name = g.name.strip()
+        if not email or '@' not in email:
+            results.append({'name': name, 'status': 'skipped', 'reason': 'invalid email'})
+            continue
+        if email in seen_emails or name.lower() in seen_names:
+            results.append({'name': name, 'status': 'skipped', 'reason': 'duplicate'})
+            continue
+        row = {
+            'field_6389820': name,
+            'field_6389821': g.address or '',
+            'field_6389822': g.phone or '',
+            'field_6389823': email,
+            'field_6389824': g.website or '',
+            'field_6389825': g.reviews or '',
+            'field_6389826': g.specialties or '',
+        }
+        try:
+            airtable_service.create_record('Fix it', row)
+            results.append({'name': name, 'status': 'added'})
+            seen_emails.add(email)
+            seen_names.add(name.lower())
+        except Exception as e:
+            results.append({'name': name, 'status': 'error', 'reason': str(e)[:200]})
+    return {
+        'success': True,
+        'added': sum(r['status'] == 'added' for r in results),
+        'skipped': sum(r['status'] == 'skipped' for r in results),
+        'errors': sum(r['status'] == 'error' for r in results),
+        'results': results,
+    }
