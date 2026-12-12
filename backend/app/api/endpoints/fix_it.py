@@ -1,18 +1,19 @@
-from fastapi import APIRouter, HTTPException, status, BackgroundTasks
+from fastapi import APIRouter, HTTPException, status, BackgroundTasks, Depends
 from typing import Dict, Any
 import logging
 from ...services.email_monitor_service import email_monitor_service
 from ...services.customer_response_service import customer_response_service
 from ...services.scheduler_service import scheduler_service
+from ...core.auth import require_admin_api_key
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
-@router.post("/fix-it/check-emails", response_model=Dict[str, Any])
+@router.post("/fix-it/check-emails", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
 async def check_emails(background_tasks: BackgroundTasks) -> Dict[str, Any]:
     """
     Check inbox for new emails from garages and save to Baserow
-    
+
     This endpoint triggers the email monitoring service to:
     1. Connect to info@garagefy.app inbox
     2. Fetch unread emails
@@ -22,10 +23,10 @@ async def check_emails(background_tasks: BackgroundTasks) -> Dict[str, Any]:
     """
     try:
         logger.info("Starting email check process")
-        
+
         # Run in background to avoid timeout
         result = await email_monitor_service.check_and_process_new_emails(mark_as_read=True)
-        
+
         if result.get('success'):
             logger.info(f"Email check completed: {result.get('emails_processed', 0)} emails processed")
             return {
@@ -39,7 +40,7 @@ async def check_emails(background_tasks: BackgroundTasks) -> Dict[str, Any]:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=result.get('error', 'Failed to check emails')
             )
-            
+
     except Exception as e:
         logger.error(f"Error in check_emails endpoint: {str(e)}", exc_info=True)
         raise HTTPException(
@@ -47,11 +48,11 @@ async def check_emails(background_tasks: BackgroundTasks) -> Dict[str, Any]:
             detail=f"Error checking emails: {str(e)}"
         )
 
-@router.post("/fix-it/send-customer-responses", response_model=Dict[str, Any])
+@router.post("/fix-it/send-customer-responses", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
 async def send_customer_responses() -> Dict[str, Any]:
     """
     Check for customers ready to receive compiled quotes and send responses
-    
+
     This endpoint triggers the customer response service to:
     1. Check all customers in Customer details table
     2. Identify customers who are ready (all quotes received OR 2 business days passed)
@@ -61,9 +62,9 @@ async def send_customer_responses() -> Dict[str, Any]:
     """
     try:
         logger.info("Starting customer response process")
-        
+
         result = await customer_response_service.check_and_send_customer_responses()
-        
+
         if result.get('success'):
             logger.info(f"Customer response process completed: {result.get('responses_sent', 0)} responses sent")
             return {
@@ -77,7 +78,7 @@ async def send_customer_responses() -> Dict[str, Any]:
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail=result.get('error', 'Failed to send customer responses')
             )
-            
+
     except Exception as e:
         logger.error(f"Error in send_customer_responses endpoint: {str(e)}", exc_info=True)
         raise HTTPException(
@@ -90,7 +91,7 @@ async def get_fix_it_status() -> Dict[str, Any]:
     """Get the status of the Fix it service including scheduler status"""
     try:
         scheduler_status = scheduler_service.get_status()
-        
+
         return {
             'success': True,
             'status': 'operational',
@@ -104,15 +105,15 @@ async def get_fix_it_status() -> Dict[str, Any]:
             detail=str(e)
         )
 
-@router.get("/fix-it/test-garages", response_model=Dict[str, Any])
+@router.get("/fix-it/test-garages", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
 async def test_garages() -> Dict[str, Any]:
     """Test endpoint to check if garages are accessible in Baserow"""
     try:
         from ...services.baserow_service import baserow_service as airtable_service
-        
+
         logger.info("🧪 TEST: Fetching garages from Baserow...")
         garages = airtable_service.get_fix_it_garages()
-        
+
         garage_list = []
         for garage in garages:
             garage_list.append({
@@ -120,7 +121,7 @@ async def test_garages() -> Dict[str, Any]:
                 'email': garage.get('email'),
                 'has_valid_email': bool(garage.get('email') and '@' in garage.get('email'))
             })
-        
+
         return {
             'success': True,
             'total_garages': len(garages),
