@@ -23,9 +23,9 @@ code {
 }
 
 /* Form elements global styles - ensure proper text contrast */
-select, 
-input, 
-textarea, 
+select,
+input,
+textarea,
 .chakra-select__wrapper select,
 .chakra-input,
 .chakra-textarea {
@@ -33,6 +33,14 @@ textarea,
   background-color: white !important;
   border-color: #CBD5E0 !important; /* gray.300 equivalent */
   border-width: 2px !important;
+}
+
+select,
+.chakra-select__wrapper select {
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+  padding-right: 2.25rem !important;
 }
 
 select option {
@@ -54,7 +62,7 @@ select option,
 
 /* Ensure select options in dropdown have proper styling for ALL browsers */
 @-moz-document url-prefix() {
-  select option, 
+  select option,
   .chakra-select option,
   .chakra-select__wrapper select option {
     background-color: white !important;
@@ -98,7 +106,7 @@ option {
 /* Mobile optimizations */
 @media (max-width: 768px) {
   /* Increase touch target sizes */
-  button, 
+  button,
   [role="button"],
   a,
   select,
@@ -107,39 +115,39 @@ option {
     min-height: 48px;
     min-width: 48px;
   }
-  
+
   /* Improve form elements on mobile */
-  input, 
-  select, 
+  input,
+  select,
   textarea {
     font-size: 16px !important; /* Prevent zoom on focus in iOS */
     border-width: 2px !important;
   }
-  
+
   /* Add more spacing between elements */
   .chakra-stack > * {
     margin-bottom: 1.25rem;
   }
-  
+
   /* Adjust container padding */
   .chakra-container {
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
   }
-  
+
   /* Ensure buttons are easier to tap */
   .chakra-button {
     padding-top: 0.875rem !important;
     padding-bottom: 0.875rem !important;
     font-weight: bold !important;
   }
-  
+
   /* Improve headings contrast on mobile */
   .chakra-heading {
     color: #0a0a0a !important;
     font-weight: bold !important;
   }
-  
+
   /* Improve text contrast on mobile */
   .chakra-text {
     color: #2d2d2d !important;
@@ -287,7 +295,6 @@ div[style*="position: absolute"][style*="transform: translate"] {
 
 /* Make sure buttons have black text */
 .btn,
-.button,
-.chakra-button {
+.button {
   color: #000000 !important;
 }
