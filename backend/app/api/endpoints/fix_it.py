@@ -41,14 +41,16 @@ async def check_emails(background_tasks: BackgroundTasks) -> Dict[str, Any]:
             logger.error(f"Email check failed: {result.get('error', 'Unknown error')}")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=result.get('error', 'Failed to check emails')
+                detail="Failed to check emails"
             )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error in check_emails endpoint: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error checking emails: {str(e)}"
+            detail="Internal server error while checking emails"
         )
 
 @router.post("/fix-it/send-customer-responses", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
@@ -79,33 +81,32 @@ async def send_customer_responses() -> Dict[str, Any]:
             logger.error(f"Customer response process failed: {result.get('error', 'Unknown error')}")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=result.get('error', 'Failed to send customer responses')
+                detail="Failed to send customer responses"
             )
 
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error in send_customer_responses endpoint: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Error sending customer responses: {str(e)}"
+            detail="Internal server error while sending customer responses"
         )
 
 @router.get("/fix-it/status", response_model=Dict[str, Any])
 async def get_fix_it_status() -> Dict[str, Any]:
-    """Get the status of the Fix it service including scheduler status"""
+    """Get the status of the Fix it service"""
     try:
-        scheduler_status = scheduler_service.get_status()
-
         return {
             'success': True,
             'status': 'operational',
             'message': 'Fix it service is running',
-            'scheduler': scheduler_status
         }
     except Exception as e:
         logger.error(f"Error getting status: {str(e)}", exc_info=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=str(e)
+            detail="Internal server error"
         )
 
 @router.get("/fix-it/test-garages", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
