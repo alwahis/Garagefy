@@ -116,14 +116,15 @@ const Home = () => {
             <Button
               size="lg"
               w="100%"
-              h={{ base: "75px", md: "100px" }}
-              fontSize={{ base: "lg", sm: "xl", md: "3xl" }}
+                            h="auto"
+              py={{ base: 3, md: 4 }}
+                            fontSize={{ base: "md", md: "xl" }}
               fontWeight="black"
               bg="#0078D4"
               color="white"
               borderRadius="2xl"
               boxShadow="0 15px 40px rgba(0,120,212,0.5)"
-              px={{ base: 4, md: 8 }}
+                            px={{ base: 5, md: 8 }}
               whiteSpace="normal"
               textAlign="center"
               lineHeight="1.2"
@@ -301,8 +302,12 @@ const Home = () => {
             <Button
               size="lg"
               w="100%"
-              h={{ base: "70px", md: "90px" }}
-              fontSize={{ base: "xl", md: "2xl" }}
+                            h="auto"
+              py={{ base: 3, md: 4 }}
+              px={{ base: 5, md: 8 }}
+              whiteSpace="normal"
+              textAlign="center"
+                            fontSize={{ base: "md", md: "xl" }}
               fontWeight="black"
               bg="#0078D4"
               color="white"

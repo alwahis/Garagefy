@@ -15,6 +15,7 @@ import {
   InputLeftElement,
   Icon,
   Flex,
+  Link,
   useDisclosure,
   Modal,
   ModalOverlay,
@@ -28,6 +29,7 @@ import {
   Checkbox,
   FormErrorMessage
 } from '@chakra-ui/react';
+import { Link as RouterLink } from 'react-router-dom';
 import { FaUser, FaEnvelope, FaPhone, FaCar, FaImage, FaTimes } from 'react-icons/fa';
 import axios from 'axios';
 import config from '../config';
@@ -44,7 +46,8 @@ const FixIt = () => {
     plateNumber: '',
     notes: '',
     images: [],
-    consent: false
+    consent: false,
+    website: ''
   });
 
   const [previewImages, setPreviewImages] = useState([]);
@@ -53,6 +56,7 @@ const FixIt = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiStatus, setApiStatus] = useState('unknown');
   const isSubmittingRef = useRef(false);
+  const fileInputRef = useRef(null);
   const requestIdRef = useRef('');
   const toast = useToast();
 
@@ -171,6 +175,10 @@ const FixIt = () => {
       errors.push(t('fixItErrEmailInvalid'));
     }
 
+    if (formData.phone.trim() && !/^[+\d\s().-]{6,30}$/.test(formData.phone.trim())) {
+      errors.push(t('fixItErrPhoneInvalid'));
+    }
+
     if (!formData.carBrand) {
       errors.push(t('fixItErrCarBrandRequired'));
     }
@@ -261,6 +269,7 @@ const FixIt = () => {
       formDataToSend.append('licensePlate', formData.plateNumber);
       formDataToSend.append('notes', formData.notes || '');
       formDataToSend.append('requestId', requestIdRef.current);
+      formDataToSend.append('website', formData.website || '');
 
       // Add images if any
       formData.images.forEach((image, index) => {
@@ -284,7 +293,7 @@ const FixIt = () => {
         method: 'post',
         url: `${config.API_BASE_URL}${config.ENDPOINTS.SERVICE_REQUESTS}`,
         data: formDataToSend,
-        timeout: 30000, // 30 second timeout
+        timeout: 60000, // 60 second timeout
         headers: {
           'X-Request-ID': requestIdRef.current,
           'Accept': 'application/json'
@@ -456,6 +465,16 @@ const FixIt = () => {
               🔧
             </Box>
           <VStack spacing={6} as="form" onSubmit={handleSubmit} noValidate position="relative" zIndex={1}>
+              <input
+                type="text"
+                name="website"
+                value={formData.website || ''}
+                onChange={handleChange}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, width: 0 }}
+              />
               <FormControl isRequired>
                 <FormLabel>{t('fixItName')}</FormLabel>
                 <InputGroup>
@@ -564,17 +583,18 @@ const FixIt = () => {
               <FormControl isRequired>
                 <FormLabel>{t('fixItPhotos')}</FormLabel>
                 <Text fontSize="sm" color="gray.600" mb={2}>{t('fixItPhotosDesc')}</Text>
-                <Input
+                <input
+                  ref={fileInputRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   multiple
                   onChange={handleImageUpload}
-                  display="none"
+                  style={{ display: 'none' }}
                   id="image-upload"
                 />
                 <Button
-                  as="label"
-                  htmlFor="image-upload"
+                  type="button"
+                  onClick={() => fileInputRef.current && fileInputRef.current.click()}
                   leftIcon={<FaImage />}
                   variant="outline"
                   cursor="pointer"
@@ -645,6 +665,7 @@ const FixIt = () => {
                   <Flex align="flex-start" gap={3}>
                     <Box flexShrink={0} mt={1}>
                       <Checkbox
+                        id="consent-checkbox"
                         name="consent"
                         isChecked={formData.consent}
                         onChange={(e) => setFormData(prev => ({ ...prev, consent: e.target.checked }))}
@@ -655,9 +676,28 @@ const FixIt = () => {
                       />
                     </Box>
                     <Box flex={1}>
-                      <Text fontWeight="black" color="#1A202C" fontSize="lg">
+                      <Text as="label" htmlFor="consent-checkbox" cursor="pointer" fontWeight="black" color="#1A202C" fontSize="lg" display="block">
                         <Text as="span" color="red.500" fontSize="xl" mr={1}>*</Text>
-                        {t('fixItConsentRequired')}: {t('fixItConsent')}
+                        {t('fixItConsentRequired')}: {t('fixItConsent')}{' '}
+                        <Link
+                          as={RouterLink}
+                          to="/privacy"
+                          color="blue.600"
+                          textDecoration="underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {t('fixItPrivacyLink')}
+                        </Link>
+                        {' · '}
+                        <Link
+                          as={RouterLink}
+                          to="/terms"
+                          color="blue.600"
+                          textDecoration="underline"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          {t('fixItTermsLink')}
+                        </Link>
                       </Text>
                     </Box>
                   </Flex>
@@ -676,7 +716,7 @@ const FixIt = () => {
                 fontWeight="black"
                 borderRadius="full"
                 isLoading={isSubmitting}
-                loadingText={t('fixItSubmitting')}
+                loadingText={t('fixItSubmittingWait')}
                 _hover={{
                   bg: "#1565C0",
                   transform: "translateY(-2px)",
@@ -717,7 +757,7 @@ const FixIt = () => {
 
           {/* Bottom CTA Section */}
           <Box
-            bg="#0078D4"
+            bg="blue.700"
             p={{ base: 8, md: 12 }}
             borderRadius="2xl"
             textAlign="center"
@@ -726,24 +766,24 @@ const FixIt = () => {
             <Heading size="xl" color="white" mb={4}>
               {t('fixItWhyTitle')}
             </Heading>
-            <Text fontSize="lg" color="whiteAlpha.900" mb={6} maxW="700px" mx="auto">
+            <Text fontSize="lg" color="white" mb={6} maxW="700px" mx="auto">
               {t('fixItWhyDesc')}
             </Text>
             <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
               <VStack>
                 <Text fontSize="3xl">🎯</Text>
                 <Text fontWeight="bold" color="white">{t('fixItWhyCompareTitle')}</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhyCompareDesc')}</Text>
+                <Text fontSize="sm" color="white">{t('fixItWhyCompareDesc')}</Text>
               </VStack>
               <VStack>
                 <Text fontSize="3xl">⭐</Text>
                 <Text fontWeight="bold" color="white">{t('fixItWhyQualityTitle')}</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhyQualityDesc')}</Text>
+                <Text fontSize="sm" color="white">{t('fixItWhyQualityDesc')}</Text>
               </VStack>
               <VStack>
-                <Text fontSize="3xl">💵</Text>
+                <Text fontSize="3xl">💶</Text>
                 <Text fontWeight="bold" color="white">{t('fixItWhySaveTitle')}</Text>
-                <Text fontSize="sm" color="whiteAlpha.800">{t('fixItWhySaveDesc')}</Text>
+                <Text fontSize="sm" color="white">{t('fixItWhySaveDesc')}</Text>
               </VStack>
             </SimpleGrid>
           </Box>

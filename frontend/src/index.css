@@ -7,9 +7,9 @@ body {
     sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  -webkit-tap-highlight-color: transparent; /* Remove tap highlight on mobile */
-  touch-action: manipulation; /* Optimize for touch */
-  overflow-x: hidden; /* Prevent horizontal scrolling */
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  overflow-x: hidden;
 }
 
 code {
@@ -26,61 +26,47 @@ code {
 select,
 input,
 textarea,
+.chakra-select,
 .chakra-select__wrapper select,
 .chakra-input,
 .chakra-textarea {
-  color: #0a0a0a !important; /* text.900 equivalent - ensuring maximum contrast */
+  color: #0a0a0a !important;
   background-color: white !important;
-  border-color: #CBD5E0 !important; /* gray.300 equivalent */
+  border-color: #CBD5E0 !important;
   border-width: 2px !important;
 }
 
 select,
+.chakra-select,
 .chakra-select__wrapper select {
   appearance: none !important;
   -webkit-appearance: none !important;
   -moz-appearance: none !important;
+  background-image: none !important;
   padding-right: 2.25rem !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  line-height: normal !important;
 }
 
-select option {
-  color: #0a0a0a !important;
-  background-color: white !important;
-  font-weight: normal !important;
+select::-ms-expand {
+  display: none;
 }
 
-/* Fix select options */
 select option,
 .chakra-select option,
-.chakra-select__wrapper select option {
-  color: #0a0a0a !important; /* text.900 - maximum contrast */
+.chakra-select__wrapper select option,
+option {
+  color: #0a0a0a !important;
   background-color: white !important;
   background: white !important;
   font-weight: normal !important;
   padding: 8px !important;
 }
 
-/* Ensure select options in dropdown have proper styling for ALL browsers */
-@-moz-document url-prefix() {
-  select option,
-  .chakra-select option,
-  .chakra-select__wrapper select option {
-    background-color: white !important;
-    color: #0a0a0a !important;
-    padding: 8px !important;
-  }
-}
-
-option {
-  background-color: white !important;
-  color: #0a0a0a !important;
-  font-weight: normal !important;
-  padding: 8px !important;
-}
-
 /* Placeholder styles with proper contrast */
 ::placeholder {
-  color: #4A5568 !important; /* gray.600 - darker for better contrast */
+  color: #4A5568 !important;
   opacity: 1;
   font-weight: normal !important;
 }
@@ -105,52 +91,18 @@ option {
 
 /* Mobile optimizations */
 @media (max-width: 768px) {
-  /* Increase touch target sizes */
-  button,
-  [role="button"],
-  a,
-  select,
-  input[type="checkbox"],
-  input[type="radio"] {
-    min-height: 48px;
-    min-width: 48px;
-  }
-
   /* Improve form elements on mobile */
   input,
   select,
   textarea {
-    font-size: 16px !important; /* Prevent zoom on focus in iOS */
+    font-size: 16px !important;
     border-width: 2px !important;
-  }
-
-  /* Add more spacing between elements */
-  .chakra-stack > * {
-    margin-bottom: 1.25rem;
   }
 
   /* Adjust container padding */
   .chakra-container {
     padding-left: 1.25rem !important;
     padding-right: 1.25rem !important;
-  }
-
-  /* Ensure buttons are easier to tap */
-  .chakra-button {
-    padding-top: 0.875rem !important;
-    padding-bottom: 0.875rem !important;
-    font-weight: bold !important;
-  }
-
-  /* Improve headings contrast on mobile */
-  .chakra-heading {
-    color: #0a0a0a !important;
-    font-weight: bold !important;
-  }
-
-  /* Improve text contrast on mobile */
-  .chakra-text {
-    color: #2d2d2d !important;
   }
 }
 
@@ -171,130 +123,4 @@ option {
 
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 119, 255, 0.8);
-}
-
-/* Hide the question mark icon */
-[role="button"] img[alt="?"],
-img[alt="?"],
-button img[alt="?"],
-a img[alt="?"],
-div[role="button"] img,
-.intercom-launcher,
-.help-button,
-.support-button,
-.question-button,
-.chat-button {
-  display: none !important;
-}
-
-/* Hide any centered container that might contain the question mark */
-div[style*="position: fixed"][style*="bottom"],
-div[style*="position: absolute"][style*="bottom"] {
-  display: none !important;
-}
-
-/* Hide any centered container in the middle of the screen */
-div[style*="position: fixed"][style*="transform: translate"],
-div[style*="position: absolute"][style*="transform: translate"] {
-  display: none !important;
-}
-
-/* Leaflet map styles */
-.leaflet-container {
-  width: 100% !important;
-  height: 100% !important;
-  z-index: 1 !important;
-  visibility: visible !important;
-  display: block !important;
-  position: relative !important;
-}
-
-/* Improve map contrast */
-
-/* Ensure Leaflet markers are visible */
-.leaflet-marker-icon {
-  z-index: 1000 !important;
-  visibility: visible !important;
-}
-
-.leaflet-marker-shadow {
-  z-index: 999 !important;
-  visibility: visible !important;
-}
-
-/* Ensure map panes remain visible */
-.leaflet-map-pane,
-.leaflet-tile,
-.leaflet-marker-icon,
-.leaflet-marker-shadow,
-.leaflet-tile-pane,
-.leaflet-overlay-pane,
-.leaflet-shadow-pane,
-.leaflet-marker-pane,
-.leaflet-popup-pane,
-.leaflet-tooltip-pane {
-  visibility: visible !important;
-  display: block !important;
-  z-index: auto !important;
-}
-.leaflet-tile-pane {
-  filter: contrast(1.1) saturate(1.1);
-}
-
-/* Make sure map controls are visible */
-.leaflet-control-container .leaflet-control {
-  background-color: white !important;
-  box-shadow: 0 1px 5px rgba(0,0,0,0.4);
-  border-radius: 4px;
-  clear: both;
-}
-
-/* Ensure popups have good contrast */
-.leaflet-popup-content {
-  color: #1a1a1a !important;
-  background-color: white !important;
-  margin: 13px 19px;
-  line-height: 1.4;
-}
-
-/* Fix custom markers */
-.custom-garage-marker {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  z-index: 600 !important;
-}
-
-/* Ensure text on colored backgrounds is black */
-.navbar,
-.navbar-container,
-.header,
-.header-container,
-.nav-link,
-.nav-item,
-.feature-card,
-.feature-title,
-.feature-description,
-.banner,
-.banner-text,
-.section-header,
-.section-title,
-.section-description {
-  color: #000000 !important;
-  text-shadow: none !important;
-}
-
-/* Ensure links in navigation are also black */
-.navbar a,
-.header a,
-.nav-link a,
-.banner a {
-  color: #000000 !important;
-  text-shadow: none !important;
-}
-
-/* Make sure buttons have black text */
-.btn,
-.button {
-  color: #000000 !important;
 }

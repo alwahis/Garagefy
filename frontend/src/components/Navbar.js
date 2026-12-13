@@ -10,7 +10,7 @@ import {
   Image,
   Select
 } from '@chakra-ui/react';
-import { FaCarCrash, FaChevronDown } from 'react-icons/fa';
+import { FaCarCrash } from 'react-icons/fa';
 import { Link as RouterLink } from 'react-router-dom';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -24,13 +24,12 @@ const Navbar = () => {
     { code: 'lb', name: 'Lëtzebuergesch', flag: '🇱🇺' }
   ];
 
-
   return (
     <Box as="nav" bg="#FFD700" color="#1A202C" boxShadow="0 2px 10px rgba(0,0,0,0.1)" position="sticky" top="0" zIndex="999">
-      <Container maxW="container.xl" py={3}>
-        <Flex h={12} alignItems="center" justifyContent="space-between">
+      <Container maxW="container.xl" py={2} px={{ base: 3, md: 6 }}>
+        <Flex h={12} alignItems="center" justifyContent="space-between" gap={2}>
           {/* Logo */}
-          <Box>
+          <Box flexShrink={0}>
             <Link as={RouterLink} to="/" _hover={{ opacity: 0.8 }} display="flex" alignItems="center">
               <Image
                 src="/garagefy-logo.svg"
@@ -42,7 +41,7 @@ const Navbar = () => {
           </Box>
 
           {/* Desktop Navigation */}
-          <HStack spacing={4}>
+          <HStack spacing={{ base: 2, md: 4 }}>
             {/* Get Quotes Button - Desktop */}
             <Button
               as={RouterLink}
@@ -65,15 +64,15 @@ const Navbar = () => {
 
             {/* Language Selector */}
             <Select
+              aria-label="Select language"
               value={language}
               onChange={(e) => changeLanguage(e.target.value)}
               bg="white"
               borderColor="gray.300"
-              size="md"
-              w={{ base: "auto", md: "200px" }}
-              minW="175px"
+              size={{ base: "sm", md: "md" }}
+              w={{ base: "130px", sm: "175px", md: "200px" }}
+              minW={{ base: "115px", md: "175px" }}
               whiteSpace="nowrap"
-              icon={<FaChevronDown />}
               _hover={{ borderColor: "gray.400" }}
             >
               {languages.map((lang) => (
