@@ -1,5 +1,6 @@
+import html
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
 from datetime import datetime, timedelta, timezone
 from .baserow_service import baserow_service as airtable_service
 from .email_service import email_service
@@ -20,7 +21,8 @@ class FixItService:
         vin: str,
         license_plate: str,
         damage_notes: str,
-        image_urls: List[str]
+        image_urls: List[str],
+        test_recipient: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Send quote requests to all garages in the Fix it table
@@ -43,8 +45,11 @@ class FixItService:
             logger.info("⚡ Fetching garages from Baserow 'Fix it' table...")
             logger.info(f"🔍 DEBUG: self.airtable type: {type(self.airtable)}")
             logger.info(f"🔍 DEBUG: self.airtable has get_fix_it_garages: {hasattr(self.airtable, 'get_fix_it_garages')}")
-            garages = self.airtable.get_fix_it_garages()
-            logger.info(f"🔍 DEBUG: Garages returned: {garages}")
+            if test_recipient:
+                garages = [{'name': 'Garagefy Test Recipient', 'email': test_recipient}]
+            else:
+                garages = self.airtable.get_fix_it_garages()
+            logger.info(f"🔍 DEBUG: Loaded {len(garages) if garages else 0} garage(s)")
             
             if not garages:
                 logger.error("❌ NO GARAGES FOUND IN FIX IT TABLE!")
@@ -162,16 +167,22 @@ class FixItService:
             if image_urls:
                 images_html = '<div style="margin: 20px 0;"><p style="margin-bottom: 10px;"><strong>Damage Photos:</strong></p>'
                 for i, url in enumerate(image_urls, 1):
+                    safe_url = html.escape(str(url))
                     images_html += f'''
                     <div style="margin: 15px 0;">
                         <p style="margin: 5px 0; font-size: 14px; color: #666;">Photo {i}:</p>
-                        <img src="{url}" alt="Damage Photo {i}" style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; display: block; margin-top: 5px;" />
+                        <img src="{safe_url}" alt="Damage Photo {i}" style="max-width: 100%; height: auto; border: 1px solid #ddd; border-radius: 4px; display: block; margin-top: 5px;" />
                     </div>
                     '''
                 images_html += '</div>'
             
             # Build damage description
             damage_description = damage_notes if damage_notes else "See attached photos"
+            car_brand_html = html.escape(str(car_brand))
+            license_plate_html = html.escape(str(license_plate if license_plate else 'N/A'))
+            vin_html = html.escape(str(vin))
+            damage_description_html = html.escape(str(damage_description))
+            request_id_html = html.escape(str(request_id))
             
             # Create plain text version for better deliverability
             plain_text = f"""
@@ -217,21 +228,21 @@ Reference: {request_id}
                 <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
                     <tr>
                         <td style="padding: 8px; font-weight: bold; width: 150px;">Vehicle Brand:</td>
-                        <td style="padding: 8px;">{car_brand}</td>
+                        <td style="padding: 8px;">{car_brand_html}</td>
                     </tr>
                     <tr>
                         <td style="padding: 8px; font-weight: bold;">License Plate:</td>
-                        <td style="padding: 8px;">{license_plate if license_plate else 'N/A'}</td>
+                        <td style="padding: 8px;">{license_plate_html}</td>
                     </tr>
                     <tr>
                         <td style="padding: 8px; font-weight: bold;">VIN:</td>
-                        <td style="padding: 8px;">{vin}</td>
+                        <td style="padding: 8px;">{vin_html}</td>
                     </tr>
                 </table>
                 
                 <p style="margin: 15px 0;">
                     <strong>Damage Details:</strong><br>
-                    {damage_description}
+                    {damage_description_html}
                 </p>
                 
                 {images_html}
@@ -250,7 +261,7 @@ Reference: {request_id}
                 <strong>Garagefy Quote Service</strong></p>
                 
                 <div style="font-size: 11px; color: #888; margin-top: 25px; padding-top: 15px; border-top: 1px solid #ddd;">
-                    <p>Reference ID: {request_id}</p>
+                    <p>Reference ID: {request_id_html}</p>
                     <p>This is an automated quote request. Please reply directly to this email.</p>
                 </div>
             </body>
