@@ -1,7 +1,12 @@
+import base64
+import hashlib
+import hmac
+import json
 import logging
 import logging.handlers
 import os
 import sys
+import time
 from datetime import datetime
 from fastapi import FastAPI, HTTPException, Request, status, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,9 +21,14 @@ os.makedirs('logs', exist_ok=True)
 log_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'logs'))
 os.makedirs(log_dir, exist_ok=True)
 
+# Environment-aware config
+is_prod = os.getenv("ENVIRONMENT", "development").lower() == "production"
+enable_docs = (not is_prod) or (os.getenv("ENABLE_DOCS", "false").lower() == "true")
+log_level = logging.INFO if is_prod else logging.DEBUG
+
 # Configure root logger
 root_logger = logging.getLogger()
-root_logger.setLevel(logging.DEBUG)
+root_logger.setLevel(log_level)
 
 # Clear existing handlers
 for handler in root_logger.handlers[:]:
@@ -26,7 +36,7 @@ for handler in root_logger.handlers[:]:
 
 # Create console handler
 console_handler = logging.StreamHandler()
-console_handler.setLevel(logging.INFO)
+console_handler.setLevel(log_level)
 
 # Create file handler for general logs
 log_file = os.path.join(log_dir, 'garagefy.log')
@@ -36,7 +46,7 @@ file_handler = logging.handlers.RotatingFileHandler(
     backupCount=5,
     encoding='utf-8'
 )
-file_handler.setLevel(logging.DEBUG)
+file_handler.setLevel(log_level)
 
 # Create file handler for request logs
 request_log_file = os.path.join(log_dir, 'requests.log')
@@ -96,7 +106,10 @@ load_dotenv()
 app = FastAPI(
     title="Garagefy API",
     description="API for connecting car owners with specialized body shops in Luxembourg",
-    version="1.0.0"
+    version="1.0.0",
+    docs_url="/docs" if enable_docs else None,
+    redoc_url="/redoc" if enable_docs else None,
+    openapi_url="/openapi.json" if enable_docs else None,
 )
 
 # Import scheduler service
@@ -129,20 +142,23 @@ origins = [
     # Production domains
     "https://garagefy.app",
     "https://www.garagefy.app",
-    # Local development
-    "http://localhost:3000",
-    "http://localhost:3001",
-    "http://127.0.0.1:3000",
-    "http://127.0.0.1:3001",
-    "http://localhost:3002",
-    "http://127.0.0.1:3002",
-    "http://localhost:5000",
-    "http://127.0.0.1:5000",
-    "http://localhost:8000",
-    "http://127.0.0.1:8000",
-    "http://localhost:8005",
-    "http://127.0.0.1:8005"
 ]
+if not is_prod:
+    origins.extend([
+        # Local development
+        "http://localhost:3000",
+        "http://localhost:3001",
+        "http://127.0.0.1:3000",
+        "http://127.0.0.1:3001",
+        "http://localhost:3002",
+        "http://127.0.0.1:3002",
+        "http://localhost:5000",
+        "http://127.0.0.1:5000",
+        "http://localhost:8000",
+        "http://127.0.0.1:8000",
+        "http://localhost:8005",
+        "http://127.0.0.1:8005",
+    ])
 
 app.add_middleware(
     CORSMiddleware,
@@ -189,13 +205,17 @@ app.include_router(
 async def db_session_middleware(request: Request, call_next):
     try:
         response = await call_next(request)
-        return response
     except Exception as e:
         logger.error(f"Error processing request: {str(e)}")
-        return JSONResponse(
+        response = JSONResponse(
             status_code=500,
             content={"detail": "Internal server error"}
         )
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+    response.headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
+    return response
 
 @app.get("/")
 async def root() -> Dict[str, str]:
@@ -203,16 +223,8 @@ async def root() -> Dict[str, str]:
 
 @app.get("/health")
 async def health_check() -> Dict[str, Any]:
-    """Health check endpoint with service status"""
-    from app.services.scheduler_service import scheduler_service
-
-    health_status = {
-        "status": "healthy",
-        "scheduler": scheduler_service.get_status(),
-        "timestamp": datetime.now().isoformat()
-    }
-
-    return health_status
+    """Health check endpoint"""
+    return {"status": "healthy"}
 
 @app.post("/api/debug/check-emails", dependencies=[Depends(require_admin_api_key)])
 async def debug_check_emails() -> Dict[str, Any]:
@@ -231,10 +243,10 @@ async def debug_check_emails() -> Dict[str, Any]:
         }
     except Exception as e:
         logger.error(f"❌ Error in debug email check: {str(e)}", exc_info=True)
-        return {
-            "success": False,
-            "error": str(e)
-        }
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
 
 @app.post("/api/test/write-received-email", dependencies=[Depends(require_admin_api_key)])
 async def test_write_received_email() -> Dict[str, Any]:
@@ -283,17 +295,54 @@ async def test_write_received_email() -> Dict[str, Any]:
 
     except Exception as e:
         logger.error(f"❌ Exception in test_write_received_email: {str(e)}", exc_info=True)
-        return {
-            "success": False,
-            "error": str(e)
-        }
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Internal server error"
+        )
 
 
 @app.post("/api/webhooks/resend")
 async def resend_inbound_webhook(request: Request) -> Dict[str, Any]:
     """Public webhook endpoint for Resend email.received events."""
+    raw_body = await request.body()
+    webhook_secret = os.getenv("RESEND_WEBHOOK_SECRET", "").strip()
+    if not webhook_secret:
+        raise HTTPException(status_code=503, detail="Webhook secret is not configured")
+
+    svix_id = request.headers.get("svix-id", "")
+    svix_ts = request.headers.get("svix-timestamp", "")
+    svix_sig = request.headers.get("svix-signature", "")
+    if not svix_id or not svix_ts or not svix_sig:
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
     try:
-        payload = await request.json()
+        ts_int = int(svix_ts)
+    except ValueError:
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    if abs(int(time.time()) - ts_int) > 300:
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    try:
+        secret_b64 = webhook_secret[6:] if webhook_secret.startswith("whsec_") else webhook_secret
+        secret_key = base64.b64decode(secret_b64)
+        signed_content = f"{svix_id}.{svix_ts}.{raw_body.decode('utf-8')}".encode("utf-8")
+        expected_sig = base64.b64encode(
+            hmac.new(secret_key, signed_content, hashlib.sha256).digest()
+        ).decode("utf-8")
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    sig_valid = False
+    for token in svix_sig.split():
+        if token.startswith("v1,") and hmac.compare_digest(token[3:], expected_sig):
+            sig_valid = True
+            break
+    if not sig_valid:
+        raise HTTPException(status_code=401, detail="Invalid webhook signature")
+
+    try:
+        payload = json.loads(raw_body.decode("utf-8"))
     except Exception:
         raise HTTPException(status_code=400, detail="Invalid JSON payload")
 
@@ -314,6 +363,8 @@ async def resend_inbound_webhook(request: Request) -> Dict[str, Any]:
         if res.get("processed"):
             await customer_response_service.check_and_send_customer_responses()
         return {"received": True, "result": res}
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Error processing Resend webhook for email_id={email_id}: {str(e)}", exc_info=True)
-        return {"received": False, "error": str(e)}
+        raise HTTPException(status_code=500, detail="Internal server error")
