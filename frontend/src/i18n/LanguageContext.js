@@ -18,8 +18,9 @@ export const LanguageProvider = ({ children }) => {
   });
 
   useEffect(() => {
-    // Save language preference to localStorage
+    // Save language preference to localStorage and sync html lang attribute
     localStorage.setItem('garagefy_language', language);
+    document.documentElement.lang = language || 'en';
   }, [language]);
 
   const t = (key) => {
@@ -27,12 +28,8 @@ export const LanguageProvider = ({ children }) => {
   };
 
   const changeLanguage = (lang) => {
-    console.log('changeLanguage called with:', lang);
     if (translations[lang]) {
-      console.log('Setting language to:', lang);
       setLanguage(lang);
-    } else {
-      console.log('Language not found in translations:', lang);
     }
   };
 
