@@ -225,3 +225,14 @@ async def test_outbound_email(req: Optional[TestEmailRequest] = None) -> Dict[st
 async def get_recent_inbox_emails() -> Dict[str, Any]:
     """Admin: list recent received emails from Resend inbound receiving API."""
     return await email_monitor_service.list_recent_received_emails(limit=10)
+
+
+@router.get("/fix-it/schema", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def get_baserow_schema() -> Dict[str, Any]:
+    """Admin: return Baserow table field names and IDs (no row data or PII)."""
+    try:
+        from ...services.baserow_service import baserow_service as airtable_service
+        return {"success": True, "tables": airtable_service.get_tables_schema()}
+    except Exception:
+        logger.error("Error fetching Baserow schema", exc_info=True)
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to fetch schema")
