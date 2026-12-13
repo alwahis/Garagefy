@@ -103,6 +103,7 @@ class BaserowService:
 
         # Cache for field IDs (will be populated on first use)
         self._field_id_cache = {}
+        self._table_field_maps_cache: Dict[str, Dict[str, str]] = {}
 
     def _get_field_id_by_name(self, table_id: int, field_name: str) -> Optional[int]:
         """
@@ -478,10 +479,76 @@ class BaserowService:
                 'error': error_msg
             }
 
+    def _get_table_field_map(self, table_name: str) -> Dict[str, str]:
+        """Return {field_name: 'field_<id>'} preferring live Baserow schema over hardcoded defaults."""
+        if table_name in self._table_field_maps_cache:
+            return self._table_field_maps_cache[table_name]
+        merged = dict(self.TABLE_FIELD_MAPS.get(table_name, {}))
+        table_id = self.table_ids.get(table_name)
+        if table_id:
+            try:
+                response = self._make_request('GET', f'/api/database/fields/table/{table_id}/')
+                if isinstance(response, list):
+                    for field in response:
+                        fid = field.get('id')
+                        fname = field.get('name')
+                        if fid and fname:
+                            merged[fname] = f'field_{fid}'
+                    self._table_field_maps_cache[table_name] = merged
+                    return merged
+            except Exception as e:
+                self.logger.warning(f"Could not fetch live schema for {table_name}: {str(e)}")
+        return merged
+
+    def _resolve_received_email_field_ids(self) -> Dict[str, str]:
+        """Resolve canonical Received Email keys ('VIN', 'Email', 'Subject', 'Body', 'Received At', 'Quote') to 'field_<id>'."""
+        live_map = self._get_table_field_map('Received Email')
+        resolved = {k: f"field_{v}" for k, v in self.received_email_fields.items()}
+        patterns = {
+            'VIN': ('vin',),
+            'Email': ('email', 'from', 'sender', 'garage'),
+            'Subject': ('subject', 'objet'),
+            'Body': ('body', 'message', 'content', 'text'),
+            'Received At': ('received', 'date', 'time', 'created'),
+            'Quote': ('quote', 'price', 'amount', 'devis'),
+        }
+        for canonical, keywords in patterns.items():
+            # Exact match first (case-insensitive)
+            matched = next((fid for fname, fid in live_map.items() if fname.strip().lower() == canonical.lower()), None)
+            if not matched:
+                matched = next((fid for fname, fid in live_map.items() if any(kw in fname.lower() for kw in keywords)), None)
+            if matched:
+                resolved[canonical] = matched
+        return resolved
+
+    def get_tables_schema(self) -> Dict[str, Any]:
+        """Return Baserow table field names, IDs, and types for core tables."""
+        schema: Dict[str, Any] = {}
+        for table_name in ('Fix it', 'Customer details', 'Received Email'):
+            table_id = self.table_ids.get(table_name)
+            if not table_id:
+                schema[table_name] = []
+                continue
+            resp = self._make_request('GET', f'/api/database/fields/table/{table_id}/')
+            if isinstance(resp, list):
+                schema[table_name] = [
+                    {
+                        "name": f.get("name"),
+                        "id": f"field_{f.get('id')}",
+                        "type": f.get("type"),
+                    }
+                    for f in resp
+                ]
+            else:
+                schema[table_name] = []
+        return schema
+
     def _normalize_row_fields(self, table_name: str, raw: Dict[str, Any]) -> Dict[str, Any]:
         """Return a shallow copy of raw keeping field_XXXXX keys and adding human-readable aliases."""
         normalized = dict(raw)
-        field_map = self.TABLE_FIELD_MAPS.get(table_name, {})
+        field_map = dict(self._get_table_field_map(table_name))
+        if table_name in ('Received Email', 'Recevied email', 'Received'):
+            field_map.update(self._resolve_received_email_field_ids())
         for human_name, field_id in field_map.items():
             if field_id in raw and human_name not in normalized:
                 normalized[human_name] = raw[field_id]
@@ -489,7 +556,7 @@ class BaserowService:
 
     def _translate_write_fields(self, table_name: str, data: Dict[str, Any]) -> Dict[str, Any]:
         """Translate human-readable field names to Baserow field_XXXXX IDs; explicit field_XXXXX wins."""
-        field_map = self.TABLE_FIELD_MAPS.get(table_name, {})
+        field_map = self._get_table_field_map(table_name)
         translated: Dict[str, Any] = {}
         for key, val in data.items():
             target_key = field_map.get(key, key)
@@ -775,12 +842,13 @@ class BaserowService:
 
             # Use HARDCODED field IDs for Received Email table
             # This is more reliable than dynamic lookup which can fail on field name mismatches
-            field_vin = self.received_email_fields['VIN']
-            field_email = self.received_email_fields['Email']
-            field_subject = self.received_email_fields['Subject']
-            field_body = self.received_email_fields['Body']
-            field_received_at = self.received_email_fields['Received At']
-            field_quote = self.received_email_fields['Quote']
+            field_ids = self._resolve_received_email_field_ids()
+            field_vin = field_ids['VIN']
+            field_email = field_ids['Email']
+            field_subject = field_ids['Subject']
+            field_body = field_ids['Body']
+            field_received_at = field_ids['Received At']
+            field_quote = field_ids['Quote']
 
             # Extract quote/price from email body and subject
             body_text = email_data.get('body', '')
@@ -790,16 +858,16 @@ class BaserowService:
 
             # Build payload with hardcoded field IDs
             payload = {
-                f'field_{field_vin}': vin,  # VIN - CRITICAL
-                f'field_{field_email}': email_data.get('from_email', '').strip().lower(),
-                f'field_{field_subject}': email_data.get('subject', 'No Subject'),
-                f'field_{field_body}': email_data.get('body', ''),
-                f'field_{field_received_at}': email_data.get('received_at', datetime.now(timezone.utc).isoformat()),
+                field_vin: vin,  # VIN - CRITICAL
+                field_email: email_data.get('from_email', '').strip().lower(),
+                field_subject: email_data.get('subject', 'No Subject'),
+                field_body: email_data.get('body', ''),
+                field_received_at: email_data.get('received_at', datetime.now(timezone.utc).isoformat()),
             }
 
             # Add quote if extracted
             if extracted_quote:
-                payload[f'field_{field_quote}'] = extracted_quote
+                payload[field_quote] = extracted_quote
 
             self.logger.info(f"📧 Storing email: VIN={vin}, from={email_data.get('from_email', '')}")
             self.logger.info(f"📧 Field IDs: VIN={field_vin}, Email={field_email}, Subject={field_subject}, Body={field_body}")
@@ -869,12 +937,13 @@ class BaserowService:
 
             # Use HARDCODED field IDs for Received Email table
             # This is more reliable than dynamic lookup which can fail on field name mismatches
-            field_vin = self.received_email_fields['VIN']
-            field_email = self.received_email_fields['Email']
-            field_subject = self.received_email_fields['Subject']
-            field_body = self.received_email_fields['Body']
-            field_received_at = self.received_email_fields['Received At']
-            field_quote = self.received_email_fields['Quote']
+            field_ids = self._resolve_received_email_field_ids()
+            field_vin = field_ids['VIN']
+            field_email = field_ids['Email']
+            field_subject = field_ids['Subject']
+            field_body = field_ids['Body']
+            field_received_at = field_ids['Received At']
+            field_quote = field_ids['Quote']
 
             # Extract quote/price from response body and subject
             body_text = response_data.get('body', '')
@@ -884,16 +953,16 @@ class BaserowService:
 
             # Build payload with hardcoded field IDs
             payload = {
-                f'field_{field_vin}': vin,  # VIN - CRITICAL for matching
-                f'field_{field_email}': response_data.get('garage_email', ''),
-                f'field_{field_subject}': response_data.get('subject', f"Response from {response_data.get('garage_name', '')}"),
-                f'field_{field_body}': response_data.get('body', ''),
-                f'field_{field_received_at}': response_data.get('response_date', datetime.now(timezone.utc).isoformat()),
+                field_vin: vin,  # VIN - CRITICAL for matching
+                field_email: response_data.get('garage_email', ''),
+                field_subject: response_data.get('subject', f"Response from {response_data.get('garage_name', '')}"),
+                field_body: response_data.get('body', ''),
+                field_received_at: response_data.get('response_date', datetime.now(timezone.utc).isoformat()),
             }
 
             # Add quote if extracted
             if extracted_quote:
-                payload[f'field_{field_quote}'] = extracted_quote
+                payload[field_quote] = extracted_quote
 
             self.logger.info(f"Storing garage response in table 'Received Email' ({table_id}) with keys: {list(payload.keys())}")
 
