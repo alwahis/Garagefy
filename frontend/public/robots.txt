@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://garagefy.app/sitemap.xml
