@@ -121,6 +121,7 @@ async def test_garages() -> Dict[str, Any]:
         garage_list = []
         for garage in garages:
             garage_list.append({
+                'id': garage.get('id'),
                 'name': garage.get('name'),
                 'email': garage.get('email'),
                 'has_valid_email': bool(garage.get('email') and '@' in garage.get('email'))
@@ -236,3 +237,23 @@ async def get_baserow_schema() -> Dict[str, Any]:
     except Exception:
         logger.error("Error fetching Baserow schema", exc_info=True)
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to fetch schema")
+
+
+@router.delete("/fix-it/garages/{row_id}", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def delete_garage(row_id: int) -> Dict[str, Any]:
+    """Admin: delete a garage row from the Baserow 'Fix it' table by row ID."""
+    from ...services.baserow_service import baserow_service as airtable_service
+    deleted = airtable_service.delete_record('Fix it', row_id)
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete garage row")
+    return {"success": True, "deleted_id": row_id}
+
+
+@router.delete("/fix-it/received-emails/{row_id}", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
+async def delete_received_email(row_id: int) -> Dict[str, Any]:
+    """Admin: delete a test row from the Baserow 'Received Email' table by row ID."""
+    from ...services.baserow_service import baserow_service as airtable_service
+    deleted = airtable_service.delete_record('Received Email', row_id)
+    if not deleted:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete received email row")
+    return {"success": True, "deleted_id": row_id}
