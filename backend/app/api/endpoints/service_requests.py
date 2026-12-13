@@ -1,8 +1,10 @@
 from fastapi import APIRouter, HTTPException, status, UploadFile, File, Form, BackgroundTasks, Request
 from fastapi.responses import JSONResponse
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Optional
+import hmac
 import logging
 import os
+import re
 import time
 from datetime import datetime
 from ...services.baserow_service import baserow_service as airtable_service
@@ -10,6 +12,16 @@ from ...services.fix_it_service import fix_it_service
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
+
+_ip_rate_limits: Dict[str, List[float]] = {}
+_RATE_LIMIT_MAX_REQUESTS = 5
+_RATE_LIMIT_WINDOW_SECONDS = 900
+
+_EMAIL_REGEX = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+_VIN_REGEX = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")
+_PHONE_REGEX = re.compile(r"^[+\d\s().-]{6,30}$")
+_ALLOWED_IMAGE_TYPES = {"image/jpeg", "image/jpg", "image/png", "image/webp"}
+_MAX_IMAGE_SIZE = 10 * 1024 * 1024
 
 async def _process_service_request(
     name: str,
@@ -19,12 +31,13 @@ async def _process_service_request(
     vin: str,
     license_plate: str,
     notes: str,
-    images: List[Dict[str, Any]]
+    images: List[Dict[str, Any]],
+    is_admin_test: bool = False,
+    request_id: str = ""
 ) -> Dict[str, Any]:
     """Process service request and return result"""
     try:
-        logger.info(f"Starting to process service request for: {name} <{email}>")
-        logger.info(f"Request includes {len(images)} images")
+        logger.info(f"Starting to process service request_id={request_id} vin_last4={vin[-4:]} image_count={len(images)}")
         
         # Upload images to Cloudinary
         image_urls = []
@@ -58,40 +71,44 @@ async def _process_service_request(
         
         # Process the form data and create the service request
         try:
-            # Use the correct method to create a customer record in Baserow
-            result = airtable_service.create_customer({
-                'Name': name,
-                'Email': email,
-                'phone': phone,
-                'car_brand': car_brand,
-                'VIN': vin,
-                'Plate Number': license_plate,
-                'Note': notes,
-                'Image': image_urls if image_urls else None
-            })
+            if is_admin_test:
+                record_id = f"test_{request_id}"
+                logger.info(f"Admin test mode: skipping customer creation for request_id={request_id} vin_last4={vin[-4:]}")
+            else:
+                # Use the correct method to create a customer record in Baserow
+                result = airtable_service.create_customer({
+                    'Name': name,
+                    'Email': email,
+                    'phone': phone,
+                    'car_brand': car_brand,
+                    'VIN': vin,
+                    'Plate Number': license_plate,
+                    'Note': notes,
+                    'Image': image_urls if image_urls else None
+                })
 
-            if not result or 'success' not in result:
-                error_msg = "Invalid response from Baserow service"
-                logger.error(error_msg)
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail=error_msg
-                )
+                if not result or 'success' not in result:
+                    logger.error("Invalid response from Baserow service")
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail="Internal server error while processing request"
+                    )
 
-            if not result['success']:
-                error_msg = result.get('error', 'Unknown error')
-                logger.error(f"Failed to create service request: {error_msg}")
-                raise HTTPException(
-                    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                    detail=f"Failed to create service request: {error_msg}"
-                )
+                if not result['success']:
+                    error_msg = result.get('error', 'Unknown error')
+                    logger.error(f"Failed to create service request: {error_msg}")
+                    raise HTTPException(
+                        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                        detail="Internal server error while processing request"
+                    )
 
-            logger.info(f"Successfully processed service request for {email}")
-            
+                record_id = result.get('record_id')
+                logger.info(f"Successfully processed service request_id={request_id} vin_last4={vin[-4:]}")
+
             # Return result with image URLs
             return {
                 'success': True,
-                'record_id': result.get('record_id'),
+                'record_id': record_id,
                 'image_urls': [img['url'] for img in image_urls],
                 'error': None
             }
@@ -99,21 +116,19 @@ async def _process_service_request(
         except HTTPException:
             raise
         except Exception as e:
-            error_msg = f"Error creating service request: {str(e)}"
-            logger.exception(error_msg)
+            logger.exception(f"Error creating service request: {str(e)}")
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=error_msg
+                detail="Internal server error while processing request"
             )
         
     except HTTPException:
         raise
     except Exception as e:
-        error_msg = f"Unexpected error processing service request: {str(e)}"
-        logger.exception(error_msg)
+        logger.exception(f"Unexpected error processing service request: {str(e)}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=error_msg
+            detail="Internal server error while processing request"
         )
 
 def _send_notifications(
@@ -122,7 +137,8 @@ def _send_notifications(
     vin: str,
     license_plate: str,
     notes: str,
-    image_urls: List[str]
+    image_urls: List[str],
+    test_recipient: Optional[str] = None
 ):
     """Send quote request notifications to all garages in Fix it table.
     
@@ -139,8 +155,7 @@ def _send_notifications(
     logger.info(f"🔍 DEBUG: fix_it_service has send_quote_requests: {hasattr(fix_it_service, 'send_quote_requests')}")
     
     try:
-        logger.info(f"📧 Sending quote requests to garages for VIN: {vin}")
-        logger.info(f"🔍 DEBUG: Image URLs: {image_urls}")
+        logger.info(f"📧 Sending quote requests to garages for request_id={request_id} vin_last4={vin[-4:]} image_count={len(image_urls)}")
         
         # Create a new event loop for this background task
         loop = asyncio.new_event_loop()
@@ -155,7 +170,8 @@ def _send_notifications(
                     vin=vin,
                     license_plate=license_plate,
                     damage_notes=notes,
-                    image_urls=image_urls
+                    image_urls=image_urls,
+                    test_recipient=test_recipient
                 )
             )
             logger.info(f"🔍 DEBUG: Result from send_quote_requests: {result}")
@@ -218,149 +234,189 @@ async def create_service_request(
     licensePlate: str = Form(""),
     notes: str = Form(""),
     requestId: str = Form(""),
+    website: str = Form(""),
+    testRecipient: str = Form(""),
     images: List[UploadFile] = File([])
 ) -> Dict[str, Any]:
-    logger.info(f"Received service request - Request ID: {requestId}")
-    logger.info(f"Request headers: {dict(request.headers)}")
-    
+    effective_request_id = requestId.strip() or f"req_{int(time.time())}"
+    logger.info(f"Received service request - request_id={effective_request_id}")
+
     try:
+        # 1. Honeypot check
+        if website.strip():
+            logger.info(f"Honeypot triggered for request_id={effective_request_id}")
+            return {"success": True, "message": "Request received"}
+
         current_time = time.time()
-        logger.info(f"Processing request at timestamp: {current_time}")
-        
-        # Log basic request info
-        logger.info(f"Request details - Name: {name}, Email: {email}, Phone: {phone}")
-        logger.info(f"Request includes {len(images)} images")
-        
-        # Log form data (excluding sensitive info)
-        form_data = await request.form()
-        logger.info(f"Form data keys: {list(form_data.keys())}")
-        
-        # Log files info
-        for i, img in enumerate(images):
-            logger.info(f"Image {i+1}: {img.filename}, {img.content_type}, {img.size} bytes")
-        
+
+        # 2. Admin-only testRecipient check
+        is_admin_test = False
+        test_recipient_clean = testRecipient.strip()
+        if test_recipient_clean:
+            expected_admin_key = os.getenv("ADMIN_API_KEY", "").strip()
+            x_admin_key = (request.headers.get("X-Admin-Key") or "").strip()
+            if not expected_admin_key or not x_admin_key or not hmac.compare_digest(x_admin_key, expected_admin_key):
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Forbidden")
+            if len(test_recipient_clean) > 254 or not _EMAIL_REGEX.match(test_recipient_clean):
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid testRecipient email address")
+            is_admin_test = True
+
+        # 3. Per-IP rate limiting (5 requests per 900s), skipped for valid admin testRecipient calls
+        if not is_admin_test:
+            xff = request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+            client_ip = xff if xff else (request.client.host if request.client else "unknown")
+            cutoff = current_time - _RATE_LIMIT_WINDOW_SECONDS
+            for ip in list(_ip_rate_limits.keys()):
+                fresh = [ts for ts in _ip_rate_limits[ip] if ts > cutoff]
+                if fresh:
+                    _ip_rate_limits[ip] = fresh
+                else:
+                    _ip_rate_limits.pop(ip, None)
+            timestamps = _ip_rate_limits.get(client_ip, [])
+            if len(timestamps) >= _RATE_LIMIT_MAX_REQUESTS:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Too many requests. Please wait a few minutes before trying again."
+                )
+            timestamps.append(current_time)
+            _ip_rate_limits[client_ip] = timestamps
+
+        # 4. Server-side field normalization & validation
+        vin_clean = vin.strip().upper()
+        email_clean = email.strip()
+        name_clean = name.strip()
+        brand_clean = carBrand.strip()
+        plate_clean = licensePlate.strip()
+        phone_clean = phone.strip()
+        notes_clean = notes.strip()
+
+        if not (1 <= len(name_clean) <= 120):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Name must be between 1 and 120 characters")
+        if len(email_clean) > 254 or not _EMAIL_REGEX.match(email_clean):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Please provide a valid email address")
+        if not (1 <= len(brand_clean) <= 80):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Car brand must be between 1 and 80 characters")
+        if not _VIN_REGEX.match(vin_clean):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="VIN must be a valid 17-character Vehicle Identification Number")
+        if not (1 <= len(plate_clean) <= 30):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="License plate must be between 1 and 30 characters")
+        if phone_clean and not _PHONE_REGEX.match(phone_clean):
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Please provide a valid phone number")
+        if len(notes_clean) > 2000:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Notes must be 2000 characters or fewer")
+
+        # 5. Server-side image upload validation
+        non_empty_images = [img for img in images if getattr(img, "filename", None)]
+        if is_admin_test:
+            if len(non_empty_images) > 5:
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="A maximum of 5 images is allowed")
+        else:
+            if not (1 <= len(non_empty_images) <= 5):
+                raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Please upload between 1 and 5 images")
+
+        logger.info(f"Validated request_id={effective_request_id} vin_last4={vin_clean[-4:]} image_count={len(non_empty_images)}")
+
         # Run cleanup of old requests if needed
         _cleanup_old_requests()
-        
-        # Log CORS headers
-        logger.info(f"Origin header: {request.headers.get('origin')}")
-        logger.info(f"Access-Control-Request-Method: {request.headers.get('access-control-request-method')}")
-        logger.info(f"Access-Control-Request-Headers: {request.headers.get('access-control-request-headers')}")
-        
-        # Check for duplicate request ID or similar recent request
-        request_key = _generate_request_key(name, email, phone, vin, notes)
-        
-        # Check if we have a recent duplicate request
-        if request_key in _in_flight_requests:
-            timestamp, request_id = _in_flight_requests[request_key]
-            if current_time - timestamp < _IN_FLIGHT_TIMEOUT:
-                logger.warning(f"Duplicate request detected (key: {request_key[:8]}...), last processed {current_time - timestamp:.2f}s ago")
-                return JSONResponse(
-                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-                    content={"detail": "A similar request was recently processed. Please wait before trying again."}
-                )
-            else:
-                # Remove expired request
-                _in_flight_requests.pop(request_key, None)
-        
-        # Also check the requestId if provided
-        if requestId and requestId in _processed_request_ids:
-            timestamp = _processed_request_ids[requestId]
-            if current_time - timestamp < _IN_FLIGHT_TIMEOUT:
-                logger.warning(f"Duplicate request ID detected: {requestId}")
-                return JSONResponse(
-                    status_code=status.HTTP_409_CONFLICT,
-                    content={"detail": "This request has already been processed"}
-                )
-            else:
-                # Remove expired request ID
-                _processed_request_ids.pop(requestId, None)
-                
-        # Mark this request as in-flight using both the key and requestId
-        _in_flight_requests[request_key] = (current_time, requestId or str(current_time))
-        
-        # Add request to in-flight requests
-        _processed_request_ids[requestId or str(current_time)] = current_time
-        
-        # Process images if any
+
+        # Check for duplicate request ID or similar recent request (skip in admin test mode)
+        request_key = _generate_request_key(name_clean, email_clean, phone_clean, vin_clean, notes_clean)
+        if not is_admin_test:
+            if request_key in _in_flight_requests:
+                timestamp, _ = _in_flight_requests[request_key]
+                if current_time - timestamp < _IN_FLIGHT_TIMEOUT:
+                    logger.warning(f"Duplicate request detected (key: {request_key[:8]}...), last processed {current_time - timestamp:.2f}s ago")
+                    return JSONResponse(
+                        status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                        content={"detail": "A similar request was recently processed. Please wait before trying again."}
+                    )
+                else:
+                    _in_flight_requests.pop(request_key, None)
+
+            if requestId and requestId in _processed_request_ids:
+                timestamp = _processed_request_ids[requestId]
+                if current_time - timestamp < _IN_FLIGHT_TIMEOUT:
+                    logger.warning(f"Duplicate request ID detected: {requestId}")
+                    return JSONResponse(
+                        status_code=status.HTTP_409_CONFLICT,
+                        content={"detail": "This request has already been processed"}
+                    )
+                else:
+                    _processed_request_ids.pop(requestId, None)
+
+            _in_flight_requests[request_key] = (current_time, effective_request_id)
+            _processed_request_ids[requestId or effective_request_id] = current_time
+
+        # Validate & read images
         image_data = []
-        for image in images:
-            try:
-                # Ensure we're at the start of the file
-                await image.seek(0)
-                # Read the file content
-                contents = await image.read()
-                
-                logger.info(f"Processing image: {image.filename}, size: {len(contents)} bytes, type: {image.content_type}")
-                
-                # Create a dictionary with file info and content
-                file_info = {
-                    "filename": image.filename or f"image_{int(time.time())}.jpg",
-                    "content": contents,  # Actual binary content
-                    "content_type": image.content_type or "application/octet-stream"
-                }
-                
-                # Log file info (without content)
-                logger.info(f"Added file to upload: {file_info['filename']} ({len(contents)} bytes, {file_info['content_type']})")
-                
-                image_data.append(file_info)
-                
-            except Exception as e:
-                logger.error(f"Error processing image {getattr(image, 'filename', 'unknown')}: {str(e)}", exc_info=True)
-                continue
-        
+        for image in non_empty_images:
+            await image.seek(0)
+            contents = await image.read(_MAX_IMAGE_SIZE + 1)
+            if len(contents) > _MAX_IMAGE_SIZE:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Each image must be 10MB or smaller"
+                )
+            content_type = (image.content_type or "").lower()
+            is_valid_jpeg = content_type in {"image/jpeg", "image/jpg"} and contents.startswith(b"\xff\xd8\xff")
+            is_valid_png = content_type == "image/png" and contents.startswith(b"\x89PNG\r\n\x1a\n")
+            is_valid_webp = content_type == "image/webp" and len(contents) >= 12 and contents[:4] == b"RIFF" and contents[8:12] == b"WEBP"
+            if not (is_valid_jpeg or is_valid_png or is_valid_webp):
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail="Only valid JPEG, PNG, and WebP images are allowed"
+                )
+            image_data.append({
+                "filename": image.filename or f"image_{int(time.time())}.jpg",
+                "content": contents,
+                "content_type": content_type
+            })
+
         try:
-            # Process the service request
-            logger.info(f"🔵 DEBUG: About to call _process_service_request with {len(image_data)} images")
             result = await _process_service_request(
-                name=name,
-                email=email,
-                phone=phone,
-                car_brand=carBrand,
-                vin=vin,
-                license_plate=licensePlate,
-                notes=notes,
-                images=image_data
+                name=name_clean,
+                email=email_clean,
+                phone=phone_clean,
+                car_brand=brand_clean,
+                vin=vin_clean,
+                license_plate=plate_clean,
+                notes=notes_clean,
+                images=image_data,
+                is_admin_test=is_admin_test,
+                request_id=effective_request_id
             )
-            
-            logger.info(f"🔵 DEBUG: _process_service_request returned: {result}")
-            
-            # Get the image URLs from the result
+
             image_urls = result.get('image_urls', [])
-            
-            logger.info(f"🔵 DEBUG: Extracted {len(image_urls)} image URLs")
-            
-            # Send quote requests to garages in BACKGROUND TASK
-            # This prevents timeout when sending to 50+ garages
-            logger.info(f"📧 Scheduling background task to send quote requests for VIN: {vin}")
+
+            logger.info(f"📧 Scheduling background task for request_id={effective_request_id} vin_last4={vin_clean[-4:]} image_count={len(image_urls)}")
             background_tasks.add_task(
                 _send_notifications,
-                request_id=requestId,
-                car_brand=carBrand,
-                vin=vin,
-                license_plate=licensePlate,
-                notes=notes,
-                image_urls=image_urls
+                request_id=effective_request_id,
+                car_brand=brand_clean,
+                vin=vin_clean,
+                license_plate=plate_clean,
+                notes=notes_clean,
+                image_urls=image_urls,
+                test_recipient=test_recipient_clean if is_admin_test else None
             )
-            logger.info(f"✅ Background task scheduled - API will respond immediately")
-            
-            # Log success
-            logger.info(f"Successfully processed request from {email}")
-            logger.info(f"🔵 DEBUG: About to return result: {result}")
+            logger.info(f"✅ Background task scheduled for request_id={effective_request_id}")
+
             return result
-            
+
+        except HTTPException:
+            raise
         except Exception as e:
-            logger.error(f"Error in service request processing: {str(e)}", exc_info=True)
+            logger.error(f"Error in service request processing for request_id={effective_request_id}: {str(e)}", exc_info=True)
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail=f"Error processing service request: {str(e)}"
+                detail="Internal server error while processing request"
             )
-        
+
     except HTTPException:
         raise
     except Exception as e:
-        logger.exception("Error in create_service_request")
+        logger.exception(f"Error in create_service_request for request_id={effective_request_id}")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"An error occurred while processing your request: {str(e)}"
+            detail="Internal server error while processing request"
         )

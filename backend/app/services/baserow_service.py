@@ -178,11 +178,8 @@ class BaserowService:
                             self.logger.error(error_msg)
                             raise ValueError(error_msg)
 
-                        # Log FULL payload for debugging with stack trace to see WHO is calling this
-                        import traceback
-                        stack_trace = ''.join(traceback.format_stack()[-5:-1])  # Last 4 frames before this one
-                        self.logger.warning(f"🚨 CALL STACK:\n{stack_trace}")
-                        self.logger.warning(f"🚨 FULL PAYLOAD: {json.dumps(data, indent=2, default=str)}")
+                        # Log payload keys only (no PII values)
+                        self.logger.warning(f"Received Email table POST payload keys: {list(data.keys())}")
 
                         # Check if ANY field contains a valid VIN (17 alphanumeric chars)
                         vin_pattern = r'^[A-HJ-NPR-Z0-9]{17}$'
@@ -201,7 +198,6 @@ class BaserowService:
                         if not has_valid_vin:
                             self.logger.error(f"❌ BLOCKED: No valid VIN found in payload")
                             self.logger.error(f"❌ Payload fields checked: {list(data.keys())}")
-                            self.logger.error(f"❌ Payload values: {list(data.values())}")
                             raise ValueError(f"BLOCKED: No valid VIN found in payload")
 
                         self.logger.warning(f"✅ Valid VIN found: {vin_value}, proceeding with save")
@@ -232,7 +228,7 @@ class BaserowService:
                         for key, value in error_json.items():
                             if key not in ['error', 'detail']:
                                 self.logger.error(f"Field error [{key}]: {value}")
-                except:
+                except Exception:
                     self.logger.error(f"Raw error response: {response.text}")
                 raise Exception(f"Baserow API error: {error_msg}")
 
@@ -382,7 +378,6 @@ class BaserowService:
             brand_value = data.get('Brand') or data.get('car_brand') or data.get('carBrand')
             if brand_value:
                 payload['field_6389833'] = str(brand_value).strip()
-
             # Plate Number - field_6389837
             plate_value = data.get('Plate Number') or data.get('License Plate') or data.get('license_plate')
             if plate_value:
@@ -429,9 +424,7 @@ class BaserowService:
                     self.logger.info(f"🔍 DEBUG: Stored {len(image_urls)} image URLs in field_6389836")
                     self.logger.info(f"🔍 DEBUG: Image URLs: {image_urls_str}")
 
-            self.logger.info(f"Creating customer record for {data.get('Email')}")
-            self.logger.info(f"🔍 DEBUG: Payload being sent: {json.dumps(payload, indent=2)}")
-            self.logger.info(f"🔍 DEBUG: Payload keys: {list(payload.keys())}")
+            self.logger.info(f"Creating customer record in table 'Customer details' ({table_id}) with keys: {list(payload.keys())}")
 
             # Validate payload has required fields
             required_fields = ['field_6389828', 'field_6389830']  # Name and Email
@@ -465,7 +458,6 @@ class BaserowService:
             self.logger.info(f"🔍 DEBUG: Endpoint: {endpoint}")
             self.logger.info(f"🔍 DEBUG: API Token present: {bool(self.api_token)}")
             response = self._make_request('POST', endpoint, data=payload)
-            self.logger.info(f"🔍 DEBUG: Response: {json.dumps(response, indent=2)}")
             self.logger.info(f"🔍 DEBUG: Response keys: {list(response.keys()) if response else 'None'}")
 
             record_id = response.get('id')
@@ -903,7 +895,7 @@ class BaserowService:
             if extracted_quote:
                 payload[f'field_{field_quote}'] = extracted_quote
 
-            self.logger.info(f"🔍 DEBUG: Storing garage response with payload: {json.dumps(payload, indent=2)}")
+            self.logger.info(f"Storing garage response in table 'Received Email' ({table_id}) with keys: {list(payload.keys())}")
 
             endpoint = f'/api/database/rows/table/{table_id}/'
             response = self._make_request('POST', endpoint, data=payload)

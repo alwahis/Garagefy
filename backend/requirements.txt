@@ -3,11 +3,9 @@ uvicorn
 python-dotenv
 python-multipart
 requests
-msal
 cloudinary
 apscheduler
 sqlalchemy
-psycopg2-binary
 aiohttp
 pydantic
 pydantic-settings

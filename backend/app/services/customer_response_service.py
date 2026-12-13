@@ -1,3 +1,4 @@
+import html
 import logging
 import re
 from typing import Dict, Any, List, Optional
@@ -12,17 +13,6 @@ class CustomerResponseService:
 
     # Field ID mappings for Customer details table
     # These map logical field names to Baserow field IDs
-    # Verified from logs on 2025-12-04:
-    #   field_6389828: mudhafar hamid          → Name
-    #   field_6389829: +352661194448           → Phone
-    #   field_6389830: engineermudhafar@gmail.com → Email
-    #   field_6389831: 00000000211144444       → VIN
-    #   field_6389832: test test               → Notes/Description
-    #   field_6389833: Ford                    → Car Brand
-    #   field_6389834: 2025-12-03T10:43:34...  → Date and Time
-    #   field_6389835: (file field)            → Images
-    #   field_6389836: Quote sent on 2025-10-29 10:30:16 → Sent Emails
-    #   field_6389837: QK54444                 → Plate Number
     CUSTOMER_FIELD_IDS = {
         'Name': 'field_6389828',
         'Phone': 'field_6389829',
@@ -146,10 +136,6 @@ class CustomerResponseService:
                     # Log available fields for first record to help debug
                     if vin == list(vin_groups.keys())[0]:
                         logger.info(f"📋 Available fields in Customer details: {list(fields.keys())}")
-                        # Log all field values to help identify correct date field
-                        for key, value in fields.items():
-                            if value and isinstance(value, str) and len(str(value)) > 0:
-                                logger.info(f"  Field {key}: {str(value)[:50]}")
 
                     submission_date_str = self._get_field(fields, 'Date and Time')
                     current_time = datetime.now(timezone.utc)
@@ -213,7 +199,7 @@ class CustomerResponseService:
                             reason = f"{response_count} garage(s) responded and 1 business day passed"
                         else:
                             reason = "2 business days passed"
-                        logger.info(f"Sending consolidated response for VIN {vin} to {fields.get('Email')} ({reason})")
+                        logger.info(f"Sending consolidated response for VIN {vin} ({reason})")
 
                         success = await self._send_customer_response(record_id, fields, vin)
 
@@ -236,7 +222,7 @@ class CustomerResponseService:
                                 except Exception as update_error:
                                     logger.warning(f"Could not update Sent Emails for {rec.get('id')}: {str(update_error)}")
                         else:
-                            errors.append(f"Failed to send response for VIN {vin} to {fields.get('Email')}")
+                            errors.append(f"Failed to send response for VIN {vin}")
 
                 except Exception as e:
                     logger.error(f"Error processing VIN {vin}: {str(e)}", exc_info=True)
@@ -411,9 +397,7 @@ class CustomerResponseService:
                 logger.error(f"No customer email found. Fields: {list(customer_fields.keys())}")
                 return False
 
-            logger.info(f"📧 Customer: {customer_name} <{customer_email}>, Car: {car_brand}")
-
-            logger.info(f"Compiling quotes for VIN {vin}, customer: {customer_email}")
+            logger.info(f"Compiling quotes for VIN {vin} (Car: {car_brand})")
 
             # Get all quotes from Received email table matching this VIN
             received_emails = self.airtable.get_records(
@@ -494,6 +478,10 @@ class CustomerResponseService:
             # Build quotes cards (mobile-friendly)
             quotes_html = self._build_quotes_cards(quotes)
 
+            customer_name_html = html.escape(str(customer_name))
+            car_brand_html = html.escape(str(car_brand))
+            vin_html = html.escape(str(vin))
+
             html_content = f"""
             <html>
             <head>
@@ -510,13 +498,13 @@ class CustomerResponseService:
 
                     <!-- Content -->
                     <div style="padding: 20px;">
-                        <p style="font-size: 16px; margin-bottom: 20px;">Bonjour <strong>{customer_name}</strong>,</p>
+                        <p style="font-size: 16px; margin-bottom: 20px;">Bonjour <strong>{customer_name_html}</strong>,</p>
 
-                        <p style="font-size: 15px; color: #666;">Nous avons reçu <strong style="color: #0078D4;">{len(quotes)} devis</strong> pour votre <strong>{car_brand}</strong></p>
+                        <p style="font-size: 15px; color: #666;">Nous avons reçu <strong style="color: #0078D4;">{len(quotes)} devis</strong> pour votre <strong>{car_brand_html}</strong></p>
 
                         <!-- Vehicle Info -->
                         <div style="background-color: #f0f8ff; padding: 15px; border-radius: 8px; border-left: 4px solid #0078D4; margin: 20px 0; font-size: 14px;">
-                            <p style="margin: 5px 0;"><strong>VIN:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 3px; font-size: 12px;">{vin}</code></p>
+                            <p style="margin: 5px 0;"><strong>VIN:</strong> <code style="background: #e2e8f0; padding: 2px 6px; border-radius: 3px; font-size: 12px;">{vin_html}</code></p>
                         </div>
 
                         {quotes_html}
@@ -552,9 +540,9 @@ class CustomerResponseService:
             )
 
             if success:
-                logger.info(f"Successfully sent response to {customer_email}")
+                logger.info(f"Successfully sent response for VIN {vin} ({len(quotes)} quote(s))")
             else:
-                logger.error(f"Failed to send response to {customer_email}")
+                logger.error(f"Failed to send response for VIN {vin}")
 
             return success
 
@@ -577,16 +565,23 @@ class CustomerResponseService:
         for i, quote in enumerate(quotes):
             # Get full garage response (body)
             garage_response = quote.get('body', 'Aucune réponse détaillée fournie')
+            garage_name_html = html.escape(str(quote.get('garage_name', 'Garage inconnu')))
+            price_html = html.escape(str(quote.get('quote_amount', 'Non spécifié')))
+            garage_address_html = html.escape(str(quote.get('garage_address', 'Non disponible')))
+            garage_phone_html = html.escape(str(quote.get('garage_phone', 'Non disponible')))
+            garage_email_html = html.escape(str(quote.get('garage_email', '')))
+            garage_response_html = html.escape(str(garage_response))
+            received_at_html = html.escape(str(quote.get('received_at', 'N/A')[:16]))
 
             cards_html += f"""
             <div style="background-color: white; border: 2px solid #e2e8f0; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.08);">
 
                 <!-- Garage Name & Price -->
                 <div style="border-bottom: 2px solid #0078D4; padding-bottom: 15px; margin-bottom: 15px;">
-                    <h3 style="color: #0078D4; margin: 0 0 10px 0; font-size: 20px;">🔧 {quote['garage_name']}</h3>
+                    <h3 style="color: #0078D4; margin: 0 0 10px 0; font-size: 20px;">🔧 {garage_name_html}</h3>
                     <div style="background-color: #E8F5E9; padding: 12px; border-radius: 6px; text-align: center;">
                         <p style="margin: 0; font-size: 14px; color: #666;">Prix estimé</p>
-                        <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold; color: #2E7D32;">{quote.get('quote_amount', 'Non spécifié')}</p>
+                        <p style="margin: 5px 0 0 0; font-size: 28px; font-weight: bold; color: #2E7D32;">{price_html}</p>
                     </div>
                 </div>
 
@@ -596,25 +591,25 @@ class CustomerResponseService:
 
                     <p style="margin: 8px 0; font-size: 14px; line-height: 1.6;">
                         <strong>📍 Adresse:</strong><br>
-                        <span style="color: #666;">{quote['garage_address']}</span>
+                        <span style="color: #666;">{garage_address_html}</span>
                     </p>
 
                     <p style="margin: 8px 0; font-size: 14px;">
                         <strong>📞 Téléphone:</strong><br>
-                        <a href="tel:{quote['garage_phone']}" style="color: #0078D4; text-decoration: none; font-weight: bold;">{quote['garage_phone']}</a>
+                        <a href="tel:{garage_phone_html}" style="color: #0078D4; text-decoration: none; font-weight: bold;">{garage_phone_html}</a>
                     </p>
 
                     <p style="margin: 8px 0; font-size: 14px;">
                         <strong>📧 Email:</strong><br>
-                        <a href="mailto:{quote['garage_email']}" style="color: #0078D4; text-decoration: none;">{quote['garage_email']}</a>
+                        <a href="mailto:{garage_email_html}" style="color: #0078D4; text-decoration: none;">{garage_email_html}</a>
                     </p>
                 </div>
 
                 <!-- Garage Response -->
                 <div style="background-color: #fffef0; padding: 15px; border-radius: 8px; border-left: 4px solid #FFD700;">
                     <h4 style="color: #1A202C; margin: 0 0 10px 0; font-size: 15px;">💬 Réponse du garage:</h4>
-                    <div style="font-size: 14px; color: #333; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word;">{garage_response}</div>
-                    <p style="margin: 12px 0 0 0; font-size: 12px; color: #999;">Reçu le: {quote.get('received_at', 'N/A')[:16]}</p>
+                    <div style="font-size: 14px; color: #333; line-height: 1.7; white-space: pre-wrap; word-wrap: break-word;">{garage_response_html}</div>
+                    <p style="margin: 12px 0 0 0; font-size: 12px; color: #999;">Reçu le: {received_at_html}</p>
                 </div>
 
             </div>
