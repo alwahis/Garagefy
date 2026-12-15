@@ -2,108 +2,102 @@ import { extendTheme } from '@chakra-ui/react';
 
 const colors = {
   brand: {
-    50: '#fff7ed',
-    100: '#ffedd5',
-    200: '#fed7aa',
-    300: '#fdba74',
-    400: '#fb923c',
-    500: '#f97316',
-    600: '#ea580c',
-    700: '#c2410c',
-    800: '#9a3412',
-    900: '#7c2d12',
+    50: '#EEF2FF',
+    100: '#DCE5FD',
+    200: '#BACBFC',
+    300: '#8DA9F8',
+    400: '#587DF2',
+    500: '#2E61E8',
+    600: '#1B4FD8',
+    700: '#143FB0',
+    800: '#0F318C',
+    900: '#0C2569',
   },
-  cobalt: {
-    50: '#f0f9ff',
-    100: '#e0f2fe',
-    200: '#bae6fd',
-    300: '#7dd3fc',
-    400: '#38bdf8',
-    500: '#0ea5e9',
-    600: '#0284c7',
-    700: '#0369a1',
-    800: '#075985',
-    900: '#0c4a6e',
-  },
-  carbon: {
-    950: '#070B14',
-    900: '#0B1120',
-    800: '#111827',
-    700: '#1E293B',
-    600: '#334155',
-    500: '#475569',
-    400: '#64748B',
-    300: '#94A3B8',
-    200: '#CBD5E1',
-    100: '#E2E8F0',
-    50: '#F8FAFC',
+  navy: {
+    950: '#091529',
+    900: '#0F213D',
+    800: '#1B3154',
+    700: '#2C446B',
+    600: '#42526B',
+    500: '#64748B',
+    400: '#8B9BB0',
+    300: '#B8C4D4',
+    200: '#E2E7EE',
+    100: '#EFF2F6',
+    50: '#F6F7F9',
   },
   emerald: {
-    50: '#ecfdf5',
-    100: '#d1fae5',
-    500: '#10b981',
-    600: '#059669',
-    700: '#047857',
+    50: '#ECFDF5',
+    100: '#D1FAE5',
+    600: '#0E8A5F',
+    700: '#066B48',
   },
 };
 
 const fonts = {
-  heading: "'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
-  body: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  heading: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+  body: "'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
 };
 
 const components = {
   Button: {
     baseStyle: {
       fontWeight: '600',
-      borderRadius: 'xl',
-      transition: 'all 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
+      borderRadius: 'lg',
+      transition: 'all 180ms cubic-bezier(0.22, 1, 0.36, 1)',
     },
     variants: {
       primary: {
-        bg: '#EA580C',
+        bg: '#1B4FD8',
         color: 'white',
+        boxShadow: '0 1px 2px rgba(15, 33, 61, 0.08)',
         _hover: {
-          bg: '#C2410C',
-          transform: 'translateY(-1px)',
-          boxShadow: '0 10px 25px -5px rgba(234, 88, 12, 0.45)',
+          bg: '#143FB0',
+          boxShadow: '0 4px 14px rgba(27, 79, 216, 0.28)',
           _disabled: {
-            bg: '#EA580C',
+            bg: '#1B4FD8',
             opacity: 0.6,
-            transform: 'none',
             boxShadow: 'none',
           },
         },
         _active: {
-          bg: '#9A3412',
-          transform: 'translateY(0)',
+          bg: '#0F318C',
         },
       },
-      darkOutline: {
-        border: '1px solid',
-        borderColor: 'rgba(148, 163, 184, 0.35)',
+      navy: {
+        bg: '#0F213D',
         color: 'white',
-        bg: 'rgba(255, 255, 255, 0.04)',
         _hover: {
-          bg: 'rgba(255, 255, 255, 0.1)',
-          borderColor: 'rgba(255, 255, 255, 0.55)',
-          transform: 'translateY(-1px)',
+          bg: '#1B3154',
+        },
+        _active: {
+          bg: '#091529',
+        },
+      },
+      subtleOutline: {
+        bg: 'white',
+        color: '#0F213D',
+        border: '1px solid',
+        borderColor: '#CBD5E1',
+        _hover: {
+          bg: '#F6F7F9',
+          borderColor: '#94A3B8',
         },
       },
     },
   },
   Input: {
     defaultProps: {
-      focusBorderColor: 'cobalt.600',
+      focusBorderColor: 'brand.600',
     },
     variants: {
       outline: {
         field: {
           bg: 'white',
-          color: '#0F172A',
+          color: '#0F213D',
           borderColor: '#CBD5E1',
           borderWidth: '1.5px',
-          borderRadius: 'xl',
+          borderRadius: 'lg',
           _hover: { borderColor: '#94A3B8' },
           _placeholder: { color: '#64748B' },
         },
@@ -112,16 +106,16 @@ const components = {
   },
   Select: {
     defaultProps: {
-      focusBorderColor: 'cobalt.600',
+      focusBorderColor: 'brand.600',
     },
     variants: {
       outline: {
         field: {
           bg: 'white',
-          color: '#0F172A',
+          color: '#0F213D',
           borderColor: '#CBD5E1',
           borderWidth: '1.5px',
-          borderRadius: 'xl',
+          borderRadius: 'lg',
           _hover: { borderColor: '#94A3B8' },
         },
       },
@@ -129,15 +123,15 @@ const components = {
   },
   Textarea: {
     defaultProps: {
-      focusBorderColor: 'cobalt.600',
+      focusBorderColor: 'brand.600',
     },
     variants: {
       outline: {
         bg: 'white',
-        color: '#0F172A',
+        color: '#0F213D',
         borderColor: '#CBD5E1',
         borderWidth: '1.5px',
-        borderRadius: 'xl',
+        borderRadius: 'lg',
         _hover: { borderColor: '#94A3B8' },
         _placeholder: { color: '#64748B' },
       },
@@ -145,8 +139,10 @@ const components = {
   },
   Heading: {
     baseStyle: {
-      fontFamily: "'Space Grotesk', 'Inter', sans-serif",
-      letterSpacing: '-0.02em',
+      fontFamily: "'Plus Jakarta Sans', sans-serif",
+      color: '#0F213D',
+      letterSpacing: '-0.025em',
+      fontWeight: '700',
     },
   },
 };
@@ -154,9 +150,9 @@ const components = {
 const styles = {
   global: {
     'html, body': {
-      bg: '#F8FAFC',
-      color: '#0F172A',
-      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+      bg: '#F6F7F9',
+      color: '#0F213D',
+      fontFamily: "'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif",
       overflowX: 'hidden',
     },
   },

@@ -18,6 +18,8 @@ const RAW_GARAGES = [
     phone: '+352 24 84 02 25',
     website: 'https://autocarrosserie.lu/',
     specialties: 'Carrosserie, peinture, mécanique générale',
+    lat: 49.5835,
+    lng: 6.1436,
   },
   {
     id: 69,
@@ -28,6 +30,8 @@ const RAW_GARAGES = [
     phone: '+352 20 60 25 77',
     website: 'https://carrosserie-contern.lu/',
     specialties: 'Réparation carrosserie toutes marques, peinture, débosselage sans peinture, pare-brise',
+    lat: 49.5819,
+    lng: 6.2286,
   },
   {
     id: 70,
@@ -38,6 +42,8 @@ const RAW_GARAGES = [
     phone: '+352 28 77 88 89',
     website: 'https://srs.lu/',
     specialties: 'Réparation carrosserie, redressage, peinture, réparation de jantes',
+    lat: 49.619,
+    lng: 6.1355,
   },
   {
     id: 71,
@@ -48,6 +54,8 @@ const RAW_GARAGES = [
     phone: '+352 661 733 333',
     website: 'https://www.carpro.lu/',
     specialties: 'Carrosserie & peinture, débosselage sans peinture, vitres teintées, mécanique',
+    lat: 49.4958,
+    lng: 5.9806,
   },
   {
     id: 72,
@@ -58,6 +66,8 @@ const RAW_GARAGES = [
     phone: '+352 44 44 94',
     website: 'https://salis.lu/',
     specialties: 'Carrosserie toutes marques, débosselage, peinture, pare-brise, jantes',
+    lat: 49.5356,
+    lng: 5.8931,
   },
   {
     id: 73,
@@ -68,6 +78,8 @@ const RAW_GARAGES = [
     phone: '+352 28 999 713',
     website: 'https://artgarage.lu/',
     specialties: 'Carrosserie, peinture, protection nano, restauration, mécanique',
+    lat: 49.8475,
+    lng: 6.1042,
   },
   {
     id: 74,
@@ -78,6 +90,8 @@ const RAW_GARAGES = [
     phone: '+352 80 97 41',
     website: 'https://nordcar.lu/',
     specialties: 'Carrosserie, peinture, mécanique, pièces détachées',
+    lat: 49.8678,
+    lng: 6.1589,
   },
   {
     id: 78,
@@ -88,6 +102,8 @@ const RAW_GARAGES = [
     phone: '+352 95 80 67',
     website: 'https://www.mf-car.be/',
     specialties: "Carrosserie et peinture à l'eau toutes marques, tôlerie, redressage",
+    lat: 49.9669,
+    lng: 5.9322,
   },
   {
     id: 80,
@@ -98,6 +114,8 @@ const RAW_GARAGES = [
     phone: '+352 32 08 94',
     website: 'https://www.decock.lu/',
     specialties: 'Carrosserie, tôlerie, peinture, débosselage sans peinture, pare-brise',
+    lat: 49.7915,
+    lng: 6.082,
   },
   {
     id: 81,
@@ -108,6 +126,8 @@ const RAW_GARAGES = [
     phone: '+352 36 76 01',
     website: 'https://www.carrosserie2000.lu/',
     specialties: "Réparation d'accidents, débosselage, marbre, peinture tout support, pare-brise",
+    lat: 49.5664,
+    lng: 6.1539,
   },
   {
     id: 82,
@@ -118,6 +138,8 @@ const RAW_GARAGES = [
     phone: '+352 31 37 90',
     website: 'https://www.carrosserie.lu/',
     specialties: 'Carrosserie, débosselage sans peinture (SMART Repair), peinture, redressement châssis, jantes',
+    lat: 49.6178,
+    lng: 6.0719,
   },
   {
     id: 84,
@@ -128,6 +150,8 @@ const RAW_GARAGES = [
     phone: '+352 20 211 911',
     website: 'https://pereiramotorsport.com/',
     specialties: 'Carrosserie, réparation et peinture, agréé assurances & leasing, mécanique',
+    lat: 49.6163,
+    lng: 6.2233,
   },
   {
     id: 85,
@@ -138,6 +162,8 @@ const RAW_GARAGES = [
     phone: '+352 28 89 21 26',
     website: 'https://www.art-garage.lu/',
     specialties: 'Carrosserie, peinture, restauration, mécanique, dépannage',
+    lat: 49.5247,
+    lng: 6.0086,
   },
   {
     id: 86,
@@ -148,6 +174,8 @@ const RAW_GARAGES = [
     phone: '+352 54 80 85',
     website: 'https://www.garage-repacom.com/',
     specialties: 'Carrosserie agréée, carbone/fibre, aluminium, débosselage sans peinture, mécanique',
+    lat: 49.5056,
+    lng: 6.0136,
   },
   {
     id: 87,
@@ -158,6 +186,8 @@ const RAW_GARAGES = [
     phone: '+352 621 714 190',
     website: 'https://a-r-s.lu/',
     specialties: 'Débosselage sans peinture (grêle, coups de portières), réparation carrosserie, vitres teintées',
+    lat: 49.4806,
+    lng: 6.0869,
   },
   {
     id: 88,
@@ -168,6 +198,8 @@ const RAW_GARAGES = [
     phone: '+352 26 37 88 00',
     website: 'https://scars.lu/',
     specialties: 'Réparation carrosserie toutes marques, débosselage sans peinture, redressage',
+    lat: 49.5186,
+    lng: 6.0983,
   },
   {
     id: 89,
@@ -178,6 +210,8 @@ const RAW_GARAGES = [
     phone: '+352 20 62 45-1',
     website: 'https://car-repair.lu/',
     specialties: 'Carrosserie & peinture toutes marques, bosses, rayures, traitement rouille',
+    lat: 49.506,
+    lng: 6.1135,
   },
   {
     id: 90,
@@ -188,6 +222,8 @@ const RAW_GARAGES = [
     phone: '+352 26 65 26 07',
     website: 'https://euroccasion.lu/',
     specialties: 'Travaux de carrosserie toutes marques, kits carrosserie, mécanique',
+    lat: 49.5583,
+    lng: 5.8764,
   },
   {
     id: 91,
@@ -198,6 +234,8 @@ const RAW_GARAGES = [
     phone: '+352 27 33 42 - 1',
     website: 'https://carlife.lu/',
     specialties: 'Carrosserie, rénovation RestorFX, débosselage, agréé Tesla, mécanique',
+    lat: 49.6606,
+    lng: 6.1322,
   },
   {
     id: 92,
@@ -208,6 +246,8 @@ const RAW_GARAGES = [
     phone: '+352 621 386 245',
     website: 'https://www.prsolutions.lu/',
     specialties: 'Réparation rayures carrosserie/peinture, smart repair, réparation jantes',
+    lat: 49.6147,
+    lng: 5.9936,
   },
   {
     id: 93,
@@ -218,6 +258,8 @@ const RAW_GARAGES = [
     phone: '+352 26 88 78-1',
     website: 'https://www.m-cartec.lu/',
     specialties: 'Carrosserie, peinture, mécanique',
+    lat: 49.8108,
+    lng: 6.0956,
   },
   {
     id: 94,
@@ -228,6 +270,8 @@ const RAW_GARAGES = [
     phone: '+32 63 38 70 58',
     website: 'https://www.clmcarrosserie.be/',
     specialties: 'Carrosserie toutes marques, agréée assurances',
+    lat: 49.6186,
+    lng: 5.8147,
   },
   {
     id: 95,
@@ -238,6 +282,8 @@ const RAW_GARAGES = [
     phone: '+32 63 38 55 73',
     website: 'https://www.carrosseriepinto.be/',
     specialties: 'Carrosserie, peinture, réparation toutes marques',
+    lat: 49.5658,
+    lng: 5.8333,
   },
   {
     id: 96,
@@ -248,6 +294,8 @@ const RAW_GARAGES = [
     phone: '+32 63 22 73 51',
     website: 'https://www.atelierexpert.be/',
     specialties: 'Carrosserie, mécanique toutes marques',
+    lat: 49.6714,
+    lng: 5.7742,
   },
   {
     id: 97,
@@ -258,6 +306,8 @@ const RAW_GARAGES = [
     phone: '+32 61 32 11 30',
     website: 'https://azpartners.be/',
     specialties: 'Carrosserie, peinture, équipements automobiles',
+    lat: 50.0033,
+    lng: 5.7183,
   },
   {
     id: 98,
@@ -268,6 +318,8 @@ const RAW_GARAGES = [
     phone: '+33 3 82 59 14 62',
     website: '',
     specialties: 'Carrosserie, tôlerie, peinture automobile',
+    lat: 49.3578,
+    lng: 6.1683,
   },
   {
     id: 99,
@@ -278,6 +330,8 @@ const RAW_GARAGES = [
     phone: '+33 3 82 55 55 75',
     website: '',
     specialties: 'Carrosserie, peinture, réparation toutes marques',
+    lat: 49.3586,
+    lng: 6.1886,
   },
   {
     id: 101,
@@ -288,6 +342,8 @@ const RAW_GARAGES = [
     phone: '+49 6501 15601',
     website: 'https://www.autolackiererei-punessen.de/',
     specialties: 'Autolackiererei, Smart-Repair, Unfallinstandsetzung',
+    lat: 49.6967,
+    lng: 6.5789,
   },
   {
     id: 102,
@@ -298,6 +354,8 @@ const RAW_GARAGES = [
     phone: '+49 6501 608600',
     website: 'https://www.auto-tjan.de/',
     specialties: 'Karosseriebau, Unfallinstandsetzung, Lackierung, Kfz-Meisterwerkstatt',
+    lat: 49.7069,
+    lng: 6.5356,
   },
   {
     id: 103,
@@ -308,6 +366,8 @@ const RAW_GARAGES = [
     phone: '+49 651 56000',
     website: 'https://karosseriebau-marx.de/',
     specialties: 'Karosseriebau, Unfallinstandsetzung, Autoglas, Lackierungen',
+    lat: 49.7596,
+    lng: 6.6441,
   },
   {
     id: 105,
@@ -318,6 +378,8 @@ const RAW_GARAGES = [
     phone: '+49 651 13670',
     website: 'https://www.palette-trier.de/',
     specialties: 'Karosseriebau, Unfallinstandsetzung, Autolackiererei',
+    lat: 49.7745,
+    lng: 6.6625,
   },
   {
     id: 106,
@@ -328,6 +390,8 @@ const RAW_GARAGES = [
     phone: '+49 6561 6940091',
     website: 'https://lackiererei-pelzer.de/',
     specialties: 'Fahrzeuglackierung, Unfallinstandsetzung, Smart-Repair',
+    lat: 49.9742,
+    lng: 6.5256,
   },
   {
     id: 108,
@@ -338,16 +402,19 @@ const RAW_GARAGES = [
     phone: '+49 6861 89696',
     website: 'https://www.lackiererei-schmidt.de/',
     specialties: 'Fahrzeuglackierung, Karosserie-Instandsetzung',
+    lat: 49.4425,
+    lng: 6.6378,
   },
 ];
 
-export const FALLBACK_GARAGES = RAW_GARAGES.map((g) => ({
+export const FALLBACK_GARAGES = RAW_GARAGES.map((g, idx) => ({
   ...g,
   slug: slugifyGarageName(g.name),
   specialties_list: g.specialties
     .split(',')
     .map((item) => item.trim())
     .filter(Boolean),
+  photo: idx % 2 === 0 ? '/images/hero-workshop.jpg' : '/images/workshop-booth.jpg',
   reviews: '',
   verified: true,
 }));

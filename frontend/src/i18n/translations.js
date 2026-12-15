@@ -15,19 +15,36 @@ export const translations = {
     countryFR: "France Border",
     countryDE: "Germany Border",
 
-    // Home Hero & 3D Viewer
+    // Home Hero & Quick Entry
     heroBadge: "33 Verified Independent Shops · LU / BE / FR / DE",
-    homeTitle: "Car damage or body mods?",
-    homeSubtitle: "Compare quotes from 33 local body shops.",
-    homeHeroDesc: "Upload damage photos once. Your request stays anonymous and goes to verified small independent carrosseries across Luxembourg and the Belgian, French, and German borders.",
+    homeTitle: "Compare body shop quotes across Luxembourg.",
+    homeSubtitle: "Scratches, dents, collision repairs & body modifications.",
+    homeHeroDesc: "Upload damage photos once. Your request stays anonymous and reaches 33 verified small independent carrosseries across Luxembourg and the Belgian, French, and German borders.",
+    homeHeroImgAlt: "European hatchback inside a sunlit independent body shop bay",
+    homeHeroCaption: "33 independent carrosseries · Luxembourg & border regions",
+    homeSelectBrandQuick: "Car brand",
+    homePlatePlaceholder: "Plate (e.g. AB 1234)",
+    homePlateCta: "Get Free Quotes",
     homeCtaButton: "Get Free Quotes",
-    homeSecondaryCta: "Explore 33 Body Shops",
+    homeSecondaryCta: "Browse 33 Body Shops",
     homeTrustFree: "100% Free",
     homeTrustFast: "Quotes within 48h",
     homeTrustNoObligation: "No Obligation",
     statShopsLabel: "Independent Body Shops",
     statBorderLabel: "Countries Covered",
     statFeeLabel: "Cost for Car Owners",
+
+    // Before / After Slider & Regional Map
+    sliderTitle: "Real workshop craftsmanship, side by side",
+    sliderBefore: "Before",
+    sliderAfter: "After",
+    sliderBeforeAlt: "Rear bumper corner with scratch and shallow dent prior to repair",
+    sliderAfterAlt: "Repaired and factory-repainted rear bumper corner with smooth finish",
+    sliderAriaLabel: "Compare before and after bodywork repair",
+    sliderCaption: "Drag slider to inspect bodywork & clearcoat finish",
+    mapAriaLabel: "Interactive map of verified independent body shops",
+    homeMapTitle: "Independent Workshops Across Luxembourg & Borders",
+    homeMapSub: "Every marker opens a verified small workshop's dedicated profile page.",
 
     // 3D Car Viewer
     viewerTitle: "Interactive 3D Body Inspection",
@@ -238,11 +255,16 @@ export const translations = {
     countryFR: "Frontière Française",
     countryDE: "Frontière Allemande",
 
-    // Home Hero & 3D Viewer
+    // Home Hero & Quick Entry
     heroBadge: "33 Carrosseries Indépendantes Vérifiées · LU / BE / FR / DE",
-    homeTitle: "Rayure, bosse ou modif ?",
-    homeSubtitle: "Comparez 33 petites carrosseries.",
-    homeHeroDesc: "Envoyez vos photos une seule fois. Votre demande reste anonyme et part vers des carrosseries indépendantes vérifiées au Luxembourg et aux frontières belge, française et allemande.",
+    homeTitle: "Comparez les devis de carrosserie au Luxembourg.",
+    homeSubtitle: "Rayures, bosses, collision et modifications carrosserie.",
+    homeHeroDesc: "Envoyez vos photos une seule fois. Votre demande reste anonyme et part vers 33 petites carrosseries indépendantes vérifiées au Luxembourg et aux frontières belge, française et allemande.",
+    homeHeroImgAlt: "Voiture européenne garée dans un atelier de carrosserie lumineux",
+    homeHeroCaption: "33 carrosseries indépendantes · Luxembourg & frontières",
+    homeSelectBrandQuick: "Marque",
+    homePlatePlaceholder: "Plaque (ex. AB 1234)",
+    homePlateCta: "Devis Gratuits",
     homeCtaButton: "Obtenir des Devis Gratuits",
     homeSecondaryCta: "Voir les 33 Carrosseries",
     homeTrustFree: "100% Gratuit",
@@ -251,6 +273,18 @@ export const translations = {
     statShopsLabel: "Petites Carrosseries",
     statBorderLabel: "Pays Couverts",
     statFeeLabel: "Frais Conducteur",
+
+    // Before / After Slider & Regional Map
+    sliderTitle: "Un savoir-faire d'artisan visible en détail",
+    sliderBefore: "Avant",
+    sliderAfter: "Après",
+    sliderBeforeAlt: "Pare-chocs arrière rayé et bosselé avant intervention",
+    sliderAfterAlt: "Pare-chocs arrière réparé et repeint avec finition d'origine",
+    sliderAriaLabel: "Comparer l'état avant et après réparation carrosserie",
+    sliderCaption: "Glissez pour comparer la réparation et le vernis",
+    mapAriaLabel: "Carte interactive des carrosseries indépendantes vérifiées",
+    homeMapTitle: "Ateliers Indépendants au Luxembourg & Frontières",
+    homeMapSub: "Chaque point ouvre la fiche détaillée d'une carrosserie vérifiée.",
 
     // 3D Car Viewer
     viewerTitle: "Inspection Carrosserie 3D Interactive",
@@ -461,11 +495,16 @@ export const translations = {
     countryFR: "Grenzregion Frankreich",
     countryDE: "Grenzregion Deutschland",
 
-    // Home Hero & 3D Viewer
+    // Home Hero & Quick Entry
     heroBadge: "33 Geprüfte Freie Werkstätten · LU / BE / FR / DE",
-    homeTitle: "Lackschaden oder Umbau?",
-    homeSubtitle: "Vergleichen Sie 33 freie Werkstätten.",
-    homeHeroDesc: "Fotos einmal hochladen. Ihre Anfrage bleibt anonym und geht an geprüfte kleine Karosseriebetriebe in Luxemburg sowie den Grenzregionen Belgien, Frankreich und Deutschland.",
+    homeTitle: "Karosserie-Angebote in Luxemburg vergleichen.",
+    homeSubtitle: "Kratzer, Dellen, Unfallschäden & Karosserieumbauten.",
+    homeHeroDesc: "Fotos einmal hochladen. Ihre Anfrage bleibt anonym und erreicht 33 geprüfte kleine Karosseriebetriebe in Luxemburg sowie den Grenzregionen Belgien, Frankreich und Deutschland.",
+    homeHeroImgAlt: "Europäisches Fahrzeug in einer hellen freien Karosseriewerkstatt",
+    homeHeroCaption: "33 freie Fachbetriebe · Luxemburg & Grenzregionen",
+    homeSelectBrandQuick: "Automarke",
+    homePlatePlaceholder: "Kennzeichen (z. B. AB 1234)",
+    homePlateCta: "Angebote Erhalten",
     homeCtaButton: "Kostenlose Angebote Erhalten",
     homeSecondaryCta: "Alle 33 Betriebe Ansehen",
     homeTrustFree: "100% Kostenlos",
@@ -474,6 +513,18 @@ export const translations = {
     statShopsLabel: "Freie Fachbetriebe",
     statBorderLabel: "Länder Abgedeckt",
     statFeeLabel: "Gebühr für Fahrer",
+
+    // Before / After Slider & Regional Map
+    sliderTitle: "Echte Meisterarbeit im Vorher-Nachher-Vergleich",
+    sliderBefore: "Vorher",
+    sliderAfter: "Nachher",
+    sliderBeforeAlt: "Zerkratzte und leicht verbeulte Heckstoßstange vor der Reparatur",
+    sliderAfterAlt: "Makellos reparierte und lackierte Heckstoßstange nachher",
+    sliderAriaLabel: "Vorher und Nachher der Karosseriereparatur vergleichen",
+    sliderCaption: "Regler ziehen, um Lack- und Karosseriefinish zu prüfen",
+    mapAriaLabel: "Interaktive Karte geprüfter freier Karosseriewerkstätten",
+    homeMapTitle: "Freie Fachbetriebe in Luxemburg & Grenzregion",
+    homeMapSub: "Jeder Pin öffnet direkt die Profilseite des jeweiligen Betriebs.",
 
     // 3D Car Viewer
     viewerTitle: "Interaktive 3D-Fahrzeugansicht",
@@ -684,11 +735,16 @@ export const translations = {
     countryFR: "Franséisch Grenz",
     countryDE: "Däitsch Grenz",
 
-    // Home Hero & 3D Viewer
+    // Home Hero & Quick Entry
     heroBadge: "33 Gepréiften Onofhängeg Betriber · LU / BE / FR / DE",
-    homeTitle: "Kraaz, Beul oder Modifikatioun?",
-    homeSubtitle: "Vergläicht 33 lokal Karosserien.",
-    homeHeroDesc: "Luet Är Fotoen eng Kéier erop. Är Ufro bleift anonym a geet u kleng onofhängeg Karosserien zu Lëtzebuerg an an de Grenzregiounen.",
+    homeTitle: "Karosserie-Offeren zu Lëtzebuerg vergläichen.",
+    homeSubtitle: "Krazen, Beulen, Schied & Karosserie-Modifikatiounen.",
+    homeHeroDesc: "Luet Är Fotoen eng Kéier erop. Är Ufro bleift anonym a geet u 33 gepréiften kleng Karosserien zu Lëtzebuerg an an de Grenzregiounen.",
+    homeHeroImgAlt: "Europäeschen Auto an enger heller onofhängeger Karosseriewerkstatt",
+    homeHeroCaption: "33 kleng Karosserien · Lëtzebuerg & Grenzregiounen",
+    homeSelectBrandQuick: "Automark",
+    homePlatePlaceholder: "Autosnummer (z. B. AB 1234)",
+    homePlateCta: "Gratis Offeren",
     homeCtaButton: "Gratis Offeren Kréien",
     homeSecondaryCta: "Déi 33 Garagen Gesinn",
     homeTrustFree: "100% Gratis",
@@ -697,6 +753,18 @@ export const translations = {
     statShopsLabel: "Kleng Karosserien",
     statBorderLabel: "Länner Ofgedeckt",
     statFeeLabel: "Käschte fir Chaufferen",
+
+    // Before / After Slider & Regional Map
+    sliderTitle: "Echt Handwierksqualitéit am Virher-Nacher-Vergläich",
+    sliderBefore: "Virher",
+    sliderAfter: "Nacher",
+    sliderBeforeAlt: "Zerkraazten a liicht verdéckt hënnescht Stoussstang virun der Reparatur",
+    sliderAfterAlt: "Perfekt gefléckt a lackéiert hënnescht Stoussstang no der Reparatur",
+    sliderAriaLabel: "Virher an Nacher vun der Karosseriereparatur vergläichen",
+    sliderCaption: "Zéien fir de Lack an d'Karosserie nozekucken",
+    mapAriaLabel: "Interaktiv Kaart mat gepréiften onofhängege Karosserien",
+    homeMapTitle: "Onofhängeg Betriber zu Lëtzebuerg & Grenzregioun",
+    homeMapSub: "All Punkt mécht direkt d'Profilsäit vun der Garage op.",
 
     // 3D Car Viewer
     viewerTitle: "Interaktiv 3D Karosserie-Inspektioun",
