@@ -5,7 +5,7 @@ import { FALLBACK_GARAGES, slugifyGarageName } from '../data/garagesData';
 let cachedGarages = FALLBACK_GARAGES;
 let fetchPromise = null;
 
-function normalizeApiGarage(raw) {
+function normalizeApiGarage(raw, idx) {
   const name = (raw?.name || '').trim();
   const slug = raw?.slug || slugifyGarageName(name);
   const fallbackMatch = FALLBACK_GARAGES.find((f) => f.slug === slug || f.id === raw?.id);
@@ -29,6 +29,9 @@ function normalizeApiGarage(raw) {
     website: (raw?.website || fallbackMatch?.website || '').trim(),
     specialties,
     specialties_list: specialtiesList,
+    lat: raw?.lat ?? fallbackMatch?.lat ?? 49.6116,
+    lng: raw?.lng ?? fallbackMatch?.lng ?? 6.1319,
+    photo: fallbackMatch?.photo || (idx % 2 === 0 ? '/images/hero-workshop.jpg' : '/images/workshop-booth.jpg'),
     reviews: (raw?.reviews || '').trim(),
     verified: raw?.verified !== false,
   };
@@ -44,10 +47,12 @@ async function fetchGaragesOnce() {
         if (!res.ok) return cachedGarages;
         const data = await res.json();
         if (data?.success && Array.isArray(data.garages) && data.garages.length > 0) {
-          cachedGarages = data.garages.map(normalizeApiGarage).filter((g) => g.name);
+          cachedGarages = data.garages
+            .map((item, idx) => normalizeApiGarage(item, idx))
+            .filter((g) => g.name);
         }
       } catch (_err) {
-        // Keep immediate verified fallback directory if backend is waking up
+        // Keep immediate verified directory while backend warms up
       }
       return cachedGarages;
     })();
@@ -79,8 +84,7 @@ export function useGarages() {
 export function useGarageBySlug(identifier) {
   const { garages, isSyncing } = useGarages();
   const needle = String(identifier || '').trim().toLowerCase();
-  const garage = garages.find(
-    (g) => g.slug === needle || String(g.id) === needle
-  ) || null;
+  const garage =
+    garages.find((g) => g.slug === needle || String(g.id) === needle) || null;
   return { garage, garages, isSyncing };
-    }
+}
