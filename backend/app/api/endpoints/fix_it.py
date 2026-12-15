@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException, status, BackgroundTasks, Depends
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Tuple
 from pydantic import BaseModel
 import logging
 import os
+import re
+import time
+import unicodedata
 from ...services.email_monitor_service import email_monitor_service
 from ...services.customer_response_service import customer_response_service
 from ...services.scheduler_service import scheduler_service
@@ -187,6 +190,7 @@ async def import_garages(garages: List[GarageImport]) -> Dict[str, Any]:
             seen_names.add(name.lower())
         except Exception as e:
             results.append({'name': name, 'status': 'error', 'reason': str(e)[:200]})
+    _invalidate_garages_cache()
     return {
         'success': True,
         'added': sum(r['status'] == 'added' for r in results),
@@ -246,7 +250,135 @@ async def delete_garage(row_id: int) -> Dict[str, Any]:
     deleted = airtable_service.delete_record('Fix it', row_id)
     if not deleted:
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="Failed to delete garage row")
+    _invalidate_garages_cache()
     return {"success": True, "deleted_id": row_id}
+
+
+_GARAGES_CACHE: Dict[str, Any] = {"ts": 0.0, "items": None}
+_GARAGES_CACHE_TTL_SECONDS = 300
+
+
+def _invalidate_garages_cache() -> None:
+    _GARAGES_CACHE["ts"] = 0.0
+    _GARAGES_CACHE["items"] = None
+
+
+def _slugify(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value or "")
+    ascii_text = normalized.encode("ascii", "ignore").decode("ascii").lower()
+    slug = re.sub(r"[^a-z0-9]+", "-", ascii_text).strip("-")
+    return slug or "garage"
+
+
+def _infer_country_and_town(address: str) -> Tuple[str, str]:
+    addr = (address or "").strip()
+    addr_l = addr.lower()
+    if "luxembourg" in addr_l or re.search(r"\bL-\d{4}\b", addr, re.IGNORECASE):
+        country = "LU"
+    elif "belgium" in addr_l or "belgique" in addr_l or "belgien" in addr_l:
+        country = "BE"
+    elif "france" in addr_l or "frankreich" in addr_l:
+        country = "FR"
+    elif "germany" in addr_l or "deutschland" in addr_l or "allemagne" in addr_l:
+        country = "DE"
+    elif re.search(r"\b(?:54|66)\d{3}\b", addr):
+        country = "DE"
+    elif re.search(r"\b57\d{3}\b", addr):
+        country = "FR"
+    elif re.search(r"\b6[6-9]\d{2}\b", addr):
+        country = "BE"
+    else:
+        country = "LU"
+
+    town = ""
+    match = re.search(r"(?:L-)?\b\d{4,5}\b\s+([^,]+)", addr, re.IGNORECASE)
+    if match:
+        town = match.group(1).strip()
+    elif addr:
+        parts = [p.strip() for p in addr.split(",") if p.strip()]
+        if len(parts) >= 2:
+            town = parts[-1]
+    return country, town
+
+
+def _get_cached_public_garages() -> List[Dict[str, Any]]:
+    now = time.time()
+    cached_items = _GARAGES_CACHE.get("items")
+    if cached_items is not None and (now - float(_GARAGES_CACHE.get("ts", 0.0))) < _GARAGES_CACHE_TTL_SECONDS:
+        return cached_items
+
+    from ...services.baserow_service import baserow_service as airtable_service
+    raw_garages = airtable_service.get_fix_it_garages()
+
+    items: List[Dict[str, Any]] = []
+    seen_slugs = set()
+    for g in raw_garages:
+        name = (g.get("name") or "").strip()
+        if not name:
+            continue
+        base_slug = _slugify(name)
+        slug = base_slug
+        if slug in seen_slugs:
+            slug = f"{base_slug}-{g.get('id')}"
+        seen_slugs.add(slug)
+
+        address = (g.get("address") or "").strip()
+        country, town = _infer_country_and_town(address)
+        specialties_raw = (g.get("specialties") or "").strip()
+        specialties_list = [s.strip() for s in specialties_raw.split(",") if s.strip()]
+
+        items.append({
+            "id": g.get("id"),
+            "slug": slug,
+            "name": name,
+            "address": address,
+            "town": town,
+            "country": country,
+            "phone": (g.get("phone") or "").strip(),
+            "website": (g.get("website") or "").strip(),
+            "specialties": specialties_raw,
+            "specialties_list": specialties_list,
+            "reviews": (g.get("reviews") or "").strip(),
+            "verified": True,
+        })
+
+    _GARAGES_CACHE["ts"] = now
+    _GARAGES_CACHE["items"] = items
+    return items
+
+
+@router.get("/garages", response_model=Dict[str, Any])
+async def list_public_garages() -> Dict[str, Any]:
+    """Public directory endpoint returning verified partner body shops without raw email addresses."""
+    try:
+        items = _get_cached_public_garages()
+        return {"success": True, "total": len(items), "garages": items}
+    except Exception:
+        logger.error("Error loading public garages directory", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to load body shops directory",
+        )
+
+
+@router.get("/garages/{identifier}", response_model=Dict[str, Any])
+async def get_public_garage(identifier: str) -> Dict[str, Any]:
+    """Public detail endpoint returning a single verified partner body shop by slug or Baserow ID."""
+    try:
+        items = _get_cached_public_garages()
+        needle = (identifier or "").strip().lower()
+        for item in items:
+            if item["slug"] == needle or str(item.get("id")) == needle:
+                return {"success": True, "garage": item}
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Garage not found")
+    except HTTPException:
+        raise
+    except Exception:
+        logger.error("Error loading public garage profile", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to load garage profile",
+        )
 
 
 @router.delete("/fix-it/received-emails/{row_id}", response_model=Dict[str, Any], dependencies=[Depends(require_admin_api_key)])
