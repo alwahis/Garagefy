@@ -69,6 +69,9 @@ const Home = () => {
                 fontWeight="700"
                 letterSpacing="0.04em"
                 textTransform="uppercase"
+                whiteSpace="normal"
+                textAlign="center"
+                maxW="100%"
               >
                 {t('heroBadge')}
               </Badge>

@@ -452,6 +452,9 @@ const FixIt = () => {
               border="1px solid rgba(251, 146, 60, 0.35)"
               fontSize="xs"
               fontWeight="700"
+              whiteSpace="normal"
+              textAlign="center"
+              maxW="100%"
             >
               {t('fixItBadge')}
             </Badge>
@@ -568,7 +571,7 @@ const FixIt = () => {
                       type="button"
                       variant="unstyled"
                       h="auto"
-                      p={3}
+                      p={{ base: 2.5, sm: 3 }}
                       borderRadius="xl"
                       border="1.5px solid"
                       borderColor={isCurrent ? '#EA580C' : isDone ? '#10B981' : '#E2E8F0'}
@@ -577,9 +580,14 @@ const FixIt = () => {
                         if (s.num < step) setStep(s.num);
                       }}
                       cursor={s.num < step ? 'pointer' : 'default'}
-                      textAlign="left"
+                      whiteSpace="normal"
                     >
-                      <HStack spacing={2}>
+                      <Flex
+                        direction={{ base: 'column', sm: 'row' }}
+                        align="center"
+                        justify={{ base: 'center', sm: 'flex-start' }}
+                        gap={{ base: 1.5, sm: 2 }}
+                      >
                         <Box
                           w="24px"
                           h="24px"
@@ -599,11 +607,12 @@ const FixIt = () => {
                           fontSize={{ base: 'xs', sm: 'sm' }}
                           fontWeight="700"
                           color="#0F172A"
-                          noOfLines={1}
+                          lineHeight="1.2"
+                          textAlign={{ base: 'center', sm: 'left' }}
                         >
                           {s.label}
                         </Text>
-                      </HStack>
+                      </Flex>
                     </Button>
                   );
                 })}

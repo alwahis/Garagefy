@@ -88,6 +88,9 @@ const Garages = () => {
               border="1px solid rgba(52, 211, 153, 0.35)"
               fontSize="xs"
               fontWeight="700"
+              whiteSpace="normal"
+              textAlign="center"
+              maxW="100%"
             >
               {garages.length} {t('garagesVerifiedBadge')}
             </Badge>
