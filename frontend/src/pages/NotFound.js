@@ -15,33 +15,33 @@ const NotFound = () => {
   const { t } = useLanguage();
 
   return (
-    <Box bg="#FFD700" minH="calc(100vh - 140px)" py={{ base: 12, md: 20 }} px={4}>
+    <Box bg="#F8FAFC" minH="calc(100vh - 140px)" py={{ base: 12, md: 20 }} px={4}>
       <Container maxW="container.md">
         <Box
           bg="white"
           p={{ base: 8, md: 12 }}
           borderRadius="2xl"
-          boxShadow="0 10px 30px rgba(0,0,0,0.1)"
-          border="2px solid"
-          borderColor="#0078D4"
+          boxShadow="0 10px 30px rgba(15, 23, 42, 0.06)"
+          border="1px solid"
+          borderColor="#E2E8F0"
           textAlign="center"
         >
           <VStack spacing={5}>
-            <Heading as="h1" fontSize={{ base: '5xl', md: '6xl' }} color="#0078D4" fontWeight="black">
+            <Heading as="h1" fontSize={{ base: '5xl', md: '6xl' }} color="#EA580C" fontWeight="700">
               404
             </Heading>
-            <Heading as="h2" size="lg" color="#1A202C">
+            <Heading as="h2" size="lg" color="#0F172A">
               {t('notFoundTitle')}
             </Heading>
-            <Text color="gray.700" fontSize="md" maxW="md">
+            <Text color="#475569" fontSize="md" maxW="md">
               {t('notFoundDesc')}
             </Text>
             <HStack spacing={4} pt={2} flexWrap="wrap" justify="center">
-              <Button as={RouterLink} to="/" bg="#0078D4" color="white" _hover={{ bg: '#0066B8' }}>
+              <Button as={RouterLink} to="/" variant="primary" h="46px" px={6}>
                 {t('notFoundHome')}
               </Button>
-              <Button as={RouterLink} to="/fix-it" variant="outline" borderColor="#0078D4" color="#0078D4">
-                {t('notFoundFixIt')}
+              <Button as={RouterLink} to="/garages" variant="outline" borderColor="#CBD5E1" color="#0F172A" h="46px" px={6}>
+                {t('navGarages')}
               </Button>
             </HStack>
           </VStack>

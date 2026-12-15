@@ -17,15 +17,15 @@ const PrivacyPolicy = () => {
   const { t } = useLanguage();
 
   return (
-    <Box bg="#FFD700" minH="calc(100vh - 140px)" py={{ base: 8, md: 12 }} px={4}>
+    <Box bg="#F8FAFC" minH="calc(100vh - 140px)" py={{ base: 8, md: 12 }} px={4}>
       <Container maxW="container.md">
         <Box
           bg="white"
           p={{ base: 6, md: 10 }}
           borderRadius="2xl"
-          boxShadow="0 10px 30px rgba(0,0,0,0.1)"
-          border="2px solid"
-          borderColor="#0078D4"
+          boxShadow="0 10px 30px rgba(15, 23, 42, 0.06)"
+          border="1px solid"
+          borderColor="#E2E8F0"
         >
           <VStack align="start" spacing={5}>
             <Heading as="h1" size="xl" color="#1A202C">
@@ -107,7 +107,7 @@ const PrivacyPolicy = () => {
               </Text>
             </Box>
 
-            <Button as={RouterLink} to="/" bg="#0078D4" color="white" _hover={{ bg: '#0066B8' }} mt={2}>
+            <Button as={RouterLink} to="/" variant="primary" mt={2}>
               {t('legalBackHome')}
             </Button>
           </VStack>
