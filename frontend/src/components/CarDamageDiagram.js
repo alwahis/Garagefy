@@ -51,8 +51,7 @@ const CarDamageDiagram = ({ selectedZones = [], onToggleZone }) => {
         <Box w="100%" maxW="420px" mx="auto">
           <svg
             viewBox="0 0 420 200"
-            width="100%"
-            height="auto"
+            style={{ width: '100%', height: 'auto', display: 'block' }}
             role="img"
             aria-label={t('viewerTitle')}
           >
