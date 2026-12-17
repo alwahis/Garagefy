@@ -14,6 +14,7 @@ import {
 import { Link as RouterLink } from 'react-router-dom';
 import { FiCamera, FiSend, FiCheckCircle, FiArrowRight } from 'react-icons/fi';
 import { useLanguage } from '../i18n/LanguageContext';
+import BeforeAfterSlider from '../components/BeforeAfterSlider';
 
 const Home = () => {
   const { t } = useLanguage();
@@ -189,6 +190,22 @@ const Home = () => {
                 </VStack>
               ))}
             </SimpleGrid>
+          </Box>
+
+          {/* Interactive Before / After Craftsmanship Card */}
+          <Box
+            w="100%"
+            className="garagefy-card"
+            borderRadius="2xl"
+            borderTop="4px solid #0B5ED7"
+            p={{ base: 5, md: 8 }}
+          >
+            <Heading as="h2" fontSize={{ base: 'xl', md: '2xl' }} color="#0D1F44" mb={5} textAlign="center">
+              {t('sliderTitle')}
+            </Heading>
+            <Box maxW="680px" mx="auto">
+              <BeforeAfterSlider />
+            </Box>
           </Box>
 
           {/* Compact Trust Strip & Bottom CTA */}
