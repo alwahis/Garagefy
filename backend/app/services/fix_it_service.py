@@ -39,8 +39,6 @@ class FixItService:
             Dict with success status and details
         """
         try:
-            import asyncio
-            
             # Get all garages from Fix it table
             logger.info("⚡ Fetching garages from Baserow 'Fix it' table...")
             logger.info(f"🔍 DEBUG: self.airtable type: {type(self.airtable)}")
@@ -64,57 +62,31 @@ class FixItService:
                 }
             
             logger.info(f"✅ Found {len(garages)} garages in Fix it table")
-            logger.info(f"📧 Sending quote requests to {len(garages)} garages in parallel batches...")
-            
-            # Send emails in parallel batches to avoid timeout
-            # Process in batches of 10 to avoid overwhelming the email service
-            BATCH_SIZE = 10
+            logger.info(f"Sending quote requests sequentially with rate-limit pacing to {len(garages)} garages...")
+
             successful_sends = 0
             failed_sends = 0
-            
-            # Split garages into batches
-            for i in range(0, len(garages), BATCH_SIZE):
-                batch = garages[i:i + BATCH_SIZE]
-                logger.info(f"Processing batch {i//BATCH_SIZE + 1} of {(len(garages) + BATCH_SIZE - 1)//BATCH_SIZE} ({len(batch)} garages)")
-                
-                # Create tasks for parallel sending
-                tasks = []
-                for garage in batch:
-                    task = self._send_garage_quote_request(
+
+            for idx, garage in enumerate(garages, 1):
+                try:
+                    sent = await self._send_garage_quote_request(
                         garage=garage,
                         request_id=request_id,
                         car_brand=car_brand,
                         vin=vin,
                         license_plate=license_plate,
                         damage_notes=damage_notes,
-                        image_urls=image_urls
+                        image_urls=image_urls,
                     )
-                    tasks.append(task)
-                
-                # Send all emails in this batch in parallel
-                try:
-                    results = await asyncio.gather(*tasks, return_exceptions=True)
-                    
-                    # Count successes and failures
-                    for idx, result in enumerate(results):
-                        garage = batch[idx]
-                        if isinstance(result, Exception):
-                            failed_sends += 1
-                            logger.error(f"Error sending to {garage['name']}: {str(result)}")
-                        elif result:
-                            successful_sends += 1
-                            logger.info(f"✅ Sent to {garage['name']} ({garage['email']})")
-                        else:
-                            failed_sends += 1
-                            logger.error(f"❌ Failed to send to {garage['name']} ({garage['email']})")
-                    
-                    # Small delay between batches to avoid rate limiting
-                    if i + BATCH_SIZE < len(garages):
-                        await asyncio.sleep(1)
-                        
+                    if sent:
+                        successful_sends += 1
+                        logger.info(f"[{idx}/{len(garages)}] Sent to {garage['name']} ({garage['email']})")
+                    else:
+                        failed_sends += 1
+                        logger.error(f"[{idx}/{len(garages)}] Failed to send to {garage['name']} ({garage['email']})")
                 except Exception as e:
-                    logger.error(f"Error processing batch: {str(e)}", exc_info=True)
-                    failed_sends += len(batch)
+                    failed_sends += 1
+                    logger.error(f"[{idx}/{len(garages)}] Error sending to {garage.get('name', 'unknown')}: {str(e)}")
             
             logger.info(f"✅ Quote requests sent: {successful_sends} successful, {failed_sends} failed out of {len(garages)} total")
             
@@ -209,7 +181,7 @@ Please reply to this email with your quotation at your earliest convenience.
 Thank you for your time and assistance.
 
 Best regards,
-Garagefy Quote Service
+Garagefy
 
 Reference: {request_id}
             """
@@ -258,7 +230,7 @@ Reference: {request_id}
                 <p>Thank you for your time and assistance.</p>
                 
                 <p>Best regards,<br>
-                <strong>Garagefy Quote Service</strong></p>
+                <strong>Garagefy</strong></p>
                 
                 <div style="font-size: 11px; color: #888; margin-top: 25px; padding-top: 15px; border-top: 1px solid #ddd;">
                     <p>Reference ID: {request_id_html}</p>
