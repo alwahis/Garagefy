@@ -9,6 +9,7 @@ import {
   Icon,
   Button,
   Text,
+  Image,
   Menu,
   MenuButton,
   MenuList,
@@ -49,59 +50,35 @@ const Navbar = () => {
   return (
     <Box
       as="nav"
-      bg="white"
-      color="#0F213D"
+      bg="rgba(255, 224, 71, 0.92)"
+      backdropFilter="blur(12px)"
+      color="#0D1F44"
       borderBottom="1px solid"
-      borderColor="#E2E7EE"
+      borderColor="rgba(13, 31, 68, 0.10)"
       position="sticky"
       top="0"
       zIndex="999"
     >
-      <Container maxW="container.xl" py={3} px={{ base: 4, md: 6 }}>
+      <Container maxW="container.xl" py={2.5} px={{ base: 4, md: 6 }}>
         <Flex align="center" justify="space-between" gap={3}>
-          {/* Crisp Architectural Brand Mark + Wordmark */}
+          {/* Original Garagefy Emblem + Wordmark */}
           <Link
             as={RouterLink}
             to="/"
             display="flex"
             alignItems="center"
-            gap={2.5}
-            _hover={{ textDecoration: 'none', opacity: 0.9 }}
+            _hover={{ opacity: 0.88, textDecoration: 'none' }}
             flexShrink={0}
           >
-            <Box
-              w="34px"
-              h="34px"
-              borderRadius="lg"
-              bg="#0F213D"
-              display="flex"
-              alignItems="center"
-              justifyContent="center"
-            >
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M4.5 13.8L6.5 8.8C6.9 7.8 7.8 7.2 8.9 7.2H15.1C16.2 7.2 17.1 7.8 17.5 8.8L19.5 13.8"
-                  stroke="white"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-                <rect x="3" y="13.5" width="18" height="4.5" rx="1.8" stroke="white" strokeWidth="2" />
-                <circle cx="7.2" cy="18.2" r="1.4" fill="#38BDF8" />
-                <circle cx="16.8" cy="18.2" r="1.4" fill="#38BDF8" />
-              </svg>
-            </Box>
-            <Text
-              fontFamily="heading"
-              fontWeight="800"
-              fontSize={{ base: 'lg', md: 'xl' }}
-              letterSpacing="-0.03em"
-              color="#0F213D"
-            >
-              Garage<Box as="span" color="#1B4FD8">fy</Box>
-            </Text>
+            <Image
+              src="/garagefy-logo.svg"
+              alt="Garagefy"
+              h={{ base: '30px', md: '36px' }}
+              w="auto"
+            />
           </Link>
 
-          {/* Desktop Links */}
+          {/* Desktop Navigation Pills */}
           <HStack spacing={1.5} display={{ base: 'none', md: 'flex' }}>
             <Button
               as={RouterLink}
@@ -109,11 +86,12 @@ const Navbar = () => {
               variant="ghost"
               size="sm"
               h="38px"
-              px={3.5}
-              color={isActive('/') ? '#0F213D' : '#42526B'}
-              bg={isActive('/') ? '#EFF2F6' : 'transparent'}
-              fontWeight={isActive('/') ? '700' : '500'}
-              _hover={{ color: '#0F213D', bg: '#EFF2F6' }}
+              px={4}
+              borderRadius="full"
+              color="#0D1F44"
+              bg={isActive('/') ? 'rgba(13, 31, 68, 0.10)' : 'transparent'}
+              fontWeight={isActive('/') ? '700' : '600'}
+              _hover={{ bg: 'rgba(13, 31, 68, 0.08)' }}
             >
               {t('navHome')}
             </Button>
@@ -123,45 +101,57 @@ const Navbar = () => {
               variant="ghost"
               size="sm"
               h="38px"
-              px={3.5}
-              color={isActive('/garages') ? '#0F213D' : '#42526B'}
-              bg={isActive('/garages') ? '#EFF2F6' : 'transparent'}
-              fontWeight={isActive('/garages') ? '700' : '500'}
-              _hover={{ color: '#0F213D', bg: '#EFF2F6' }}
+              px={4}
+              borderRadius="full"
+              color="#0D1F44"
+              bg={isActive('/garages') ? 'rgba(13, 31, 68, 0.10)' : 'transparent'}
+              fontWeight={isActive('/garages') ? '700' : '600'}
+              _hover={{ bg: 'rgba(13, 31, 68, 0.08)' }}
             >
               {t('navGarages')} ({garages.length})
             </Button>
           </HStack>
 
-          {/* Right Controls: Language Menu + Primary Blue CTA + Mobile Drawer Trigger */}
+          {/* Right Controls: Crisp Language Menu + Cobalt Blue CTA + Mobile Drawer Trigger */}
           <HStack spacing={2.5} flexShrink={0}>
             <Menu placement="bottom-end" isLazy>
               <MenuButton
                 as={Button}
                 size="sm"
                 h="40px"
-                px={{ base: 2.5, md: 3 }}
+                px={{ base: 2.5, md: 3.5 }}
                 bg="white"
-                color="#0F213D"
+                color="#0D1F44"
                 border="1px solid"
-                borderColor="#CBD5E1"
-                _hover={{ bg: '#F6F7F9', borderColor: '#94A3B8' }}
-                _active={{ bg: '#EFF2F6' }}
-                leftIcon={<Icon as={FiGlobe} color="#1B4FD8" aria-hidden="true" />}
-                rightIcon={<Icon as={FiChevronDown} color="#42526B" aria-hidden="true" />}
+                borderColor="rgba(13, 31, 68, 0.14)"
+                borderRadius="xl"
+                boxShadow="0 2px 8px rgba(13, 31, 68, 0.06)"
+                _hover={{ bg: '#F8FAFC', borderColor: '#0B5ED7' }}
+                _active={{ bg: '#EBF3FF' }}
+                leftIcon={<Icon as={FiGlobe} color="#0B5ED7" aria-hidden="true" />}
+                rightIcon={<Icon as={FiChevronDown} color="#475569" aria-hidden="true" />}
                 aria-label={t('navLanguage')}
               >
                 <Text as="span" fontSize="xs" fontWeight="700" letterSpacing="0.04em">
                   {currentLang.short}
                 </Text>
               </MenuButton>
-              <MenuList bg="white" borderColor="#E2E7EE" color="#0F213D" minW="180px" py={1.5} boxShadow="0 10px 30px rgba(15, 33, 61, 0.14)" zIndex={1500}>
+              <MenuList
+                bg="white"
+                borderColor="rgba(13, 31, 68, 0.10)"
+                borderRadius="xl"
+                color="#0D1F44"
+                minW="184px"
+                py={1.5}
+                boxShadow="0 16px 36px rgba(13, 31, 68, 0.16)"
+                zIndex={1500}
+              >
                 {LANGUAGES.map((lang) => (
                   <MenuItem
                     key={lang.code}
-                    bg={lang.code === language ? '#EEF2FF' : 'transparent'}
-                    color={lang.code === language ? '#1B4FD8' : '#0F213D'}
-                    _hover={{ bg: '#F6F7F9' }}
+                    bg={lang.code === language ? '#EBF3FF' : 'transparent'}
+                    color={lang.code === language ? '#0B5ED7' : '#0D1F44'}
+                    _hover={{ bg: '#F8FAFC' }}
                     onClick={() => changeLanguage(lang.code)}
                     fontSize="sm"
                     fontWeight={lang.code === language ? '700' : '500'}
@@ -197,22 +187,24 @@ const Navbar = () => {
               h="40px"
               w="40px"
               bg="white"
-              color="#0F213D"
+              color="#0D1F44"
               border="1px solid"
-              borderColor="#CBD5E1"
-              _hover={{ bg: '#F6F7F9' }}
+              borderColor="rgba(13, 31, 68, 0.14)"
+              borderRadius="xl"
+              boxShadow="0 2px 8px rgba(13, 31, 68, 0.06)"
+              _hover={{ bg: '#F8FAFC' }}
             />
           </HStack>
         </Flex>
       </Container>
 
-      {/* Clean Light Mobile Drawer */}
+      {/* Clean White Mobile Drawer with Signature Yellow Top Accent */}
       <Drawer isOpen={isOpen} placement="right" onClose={onClose}>
-        <DrawerOverlay />
-        <DrawerContent bg="white" color="#0F213D">
-          <DrawerCloseButton aria-label={t('navCloseMenu')} size="lg" top={3} right={3} />
-          <DrawerHeader borderBottom="1px solid #E2E7EE" fontFamily="heading" fontWeight="800">
-            Garage<Box as="span" color="#1B4FD8">fy</Box>
+        <DrawerOverlay bg="rgba(13, 31, 68, 0.35)" backdropFilter="blur(4px)" />
+        <DrawerContent bg="white" color="#0D1F44" borderTop="4px solid #FFD426">
+          <DrawerCloseButton aria-label={t('navCloseMenu')} size="lg" top={3.5} right={3} />
+          <DrawerHeader borderBottom="1px solid" borderColor="rgba(13, 31, 68, 0.08)" py={4}>
+            <Image src="/garagefy-logo.svg" alt="Garagefy" h="30px" w="auto" />
           </DrawerHeader>
           <DrawerBody py={6}>
             <VStack spacing={2.5} align="stretch">
@@ -221,11 +213,13 @@ const Navbar = () => {
                 to="/"
                 onClick={onClose}
                 justifyContent="flex-start"
-                leftIcon={<Icon as={FiHome} aria-hidden="true" />}
+                leftIcon={<Icon as={FiHome} color={isActive('/') ? '#0B5ED7' : '#475569'} aria-hidden="true" />}
                 h="48px"
-                bg={isActive('/') ? '#EFF2F6' : 'transparent'}
-                color="#0F213D"
-                _hover={{ bg: '#F6F7F9' }}
+                borderRadius="xl"
+                bg={isActive('/') ? '#EBF3FF' : 'transparent'}
+                color={isActive('/') ? '#0B5ED7' : '#0D1F44'}
+                fontWeight={isActive('/') ? '700' : '600'}
+                _hover={{ bg: '#F8FAFC' }}
               >
                 {t('navHome')}
               </Button>
@@ -234,16 +228,28 @@ const Navbar = () => {
                 to="/garages"
                 onClick={onClose}
                 justifyContent="space-between"
-                leftIcon={<Icon as={FiMapPin} aria-hidden="true" />}
+                leftIcon={<Icon as={FiMapPin} color={isActive('/garages') ? '#0B5ED7' : '#475569'} aria-hidden="true" />}
                 h="48px"
-                bg={isActive('/garages') ? '#EFF2F6' : 'transparent'}
-                color="#0F213D"
-                _hover={{ bg: '#F6F7F9' }}
+                borderRadius="xl"
+                bg={isActive('/garages') ? '#EBF3FF' : 'transparent'}
+                color={isActive('/garages') ? '#0B5ED7' : '#0D1F44'}
+                fontWeight={isActive('/garages') ? '700' : '600'}
+                _hover={{ bg: '#F8FAFC' }}
               >
                 <Text as="span" flex="1" textAlign="left">
                   {t('navGarages')}
                 </Text>
-                <Text as="span" fontSize="xs" fontWeight="700" color="#1B4FD8" className="tabular-nums">
+                <Text
+                  as="span"
+                  fontSize="xs"
+                  fontWeight="700"
+                  color="#0B5ED7"
+                  bg="#EBF3FF"
+                  px={2.5}
+                  py={0.5}
+                  borderRadius="full"
+                  className="tabular-nums"
+                >
                   {garages.length}
                 </Text>
               </Button>

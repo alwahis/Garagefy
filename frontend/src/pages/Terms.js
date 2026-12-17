@@ -15,71 +15,69 @@ const Terms = () => {
   const { t } = useLanguage();
 
   return (
-    <Box bg="#F8FAFC" minH="calc(100vh - 140px)" py={{ base: 8, md: 12 }} px={4}>
+    <Box className="garagefy-yellow-canvas" minH="calc(100vh - 64px)" py={{ base: 8, md: 12 }} px={4}>
       <Container maxW="container.md">
         <Box
-          bg="white"
+          className="garagefy-card"
           p={{ base: 6, md: 10 }}
           borderRadius="2xl"
-          boxShadow="0 10px 30px rgba(15, 23, 42, 0.06)"
-          border="1px solid"
-          borderColor="#E2E8F0"
+          borderTop="4px solid #0B5ED7"
         >
           <VStack align="start" spacing={5}>
-            <Heading as="h1" size="xl" color="#1A202C">
+            <Heading as="h1" size="xl" color="#0D1F44">
               {t('termsTitle')}
             </Heading>
-            <Text fontSize="sm" color="gray.600">
+            <Text fontSize="sm" color="#64748B">
               Last updated: December 2026
             </Text>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 1. Intermediary Service
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Garagefy operates as a free online quote-comparison intermediary in Luxembourg, helping vehicle owners
                 collect body shop repair estimates from partner garages.
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 2. No Repair Contract with Garagefy
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Garagefy does not perform vehicle repairs and is not a party to any repair agreement. Any repair
                 contract is concluded directly between you and the body shop you choose.
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 3. No Obligation
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Submitting a request through Garagefy is 100% free and carries no obligation to accept any quote
                 received.
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 4. User Responsibility
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 You are responsible for providing accurate vehicle details (brand, VIN, license plate) and clear,
                 truthful photos and descriptions of the damage so garages can provide reliable estimates.
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 5. Contact
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 For questions regarding these Terms of Service, contact us at{' '}
-                <Link href="mailto:info@garagefy.app" color="blue.600" textDecoration="underline">
+                <Link href="mailto:info@garagefy.app" color="#0B5ED7" textDecoration="underline">
                   info@garagefy.app
                 </Link>.
               </Text>

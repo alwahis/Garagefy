@@ -15,53 +15,51 @@ const Imprint = () => {
   const { t } = useLanguage();
 
   return (
-    <Box bg="#F8FAFC" minH="calc(100vh - 140px)" py={{ base: 8, md: 12 }} px={4}>
+    <Box className="garagefy-yellow-canvas" minH="calc(100vh - 64px)" py={{ base: 8, md: 12 }} px={4}>
       <Container maxW="container.md">
         <Box
-          bg="white"
+          className="garagefy-card"
           p={{ base: 6, md: 10 }}
           borderRadius="2xl"
-          boxShadow="0 10px 30px rgba(15, 23, 42, 0.06)"
-          border="1px solid"
-          borderColor="#E2E8F0"
+          borderTop="4px solid #0B5ED7"
         >
           <VStack align="start" spacing={5}>
-            <Heading as="h1" size="xl" color="#1A202C">
+            <Heading as="h1" size="xl" color="#0D1F44">
               {t('imprintTitle')}
             </Heading>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 Operator
               </Heading>
-              <Text color="gray.700" fontWeight="semibold">
+              <Text color="#475569" fontWeight="600">
                 Garagefy — Luxembourg Body Shop Quote Comparison Platform
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 Contact
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Email:{' '}
-                <Link href="mailto:info@garagefy.app" color="blue.600" textDecoration="underline">
+                <Link href="mailto:info@garagefy.app" color="#0B5ED7" textDecoration="underline">
                   info@garagefy.app
                 </Link>
               </Text>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Website:{' '}
-                <Link href="https://garagefy.app" isExternal color="blue.600" textDecoration="underline">
+                <Link href="https://garagefy.app" isExternal color="#0B5ED7" textDecoration="underline">
                   https://garagefy.app
                 </Link>
               </Text>
             </Box>
 
             <Box>
-              <Heading as="h2" size="md" color="#1A202C" mb={2}>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
                 Jurisdiction
               </Heading>
-              <Text color="gray.700">
+              <Text color="#475569">
                 Grand Duchy of Luxembourg
               </Text>
             </Box>
