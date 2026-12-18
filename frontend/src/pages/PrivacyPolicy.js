@@ -85,6 +85,7 @@ const PrivacyPolicy = () => {
                 <ListItem>Baserow — database storage for quote requests</ListItem>
                 <ListItem>Cloudinary — image hosting and delivery (CDN) for damage photos</ListItem>
                 <ListItem>Resend — transactional email delivery</ListItem>
+                <ListItem>Cloudflare Web Analytics — cookieless, privacy-first site traffic analytics</ListItem>
               </UnorderedList>
             </Box>
 
