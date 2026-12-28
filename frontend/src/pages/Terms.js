@@ -63,7 +63,19 @@ const Terms = () => {
 
             <Box>
               <Heading as="h2" size="md" color="#0D1F44" mb={2}>
-                4. User Responsibility
+                4. Quote Turnaround Timeframe (Business Days)
+              </Heading>
+              <Text color="#475569">
+                The estimated 48-hour (2 business days) quote turnaround timeframe is calculated exclusively in
+                business days (Monday to Friday), excluding weekends (Saturday and Sunday) and official Luxembourg
+                public holidays. If you submit a request during a weekend or a public holiday, the 48-hour timeframe
+                begins on the next business day.
+              </Text>
+            </Box>
+
+            <Box>
+              <Heading as="h2" size="md" color="#0D1F44" mb={2}>
+                5. User Responsibility
               </Heading>
               <Text color="#475569">
                 You are responsible for providing accurate vehicle details (brand, VIN, license plate) and clear,
@@ -73,7 +85,7 @@ const Terms = () => {
 
             <Box>
               <Heading as="h2" size="md" color="#0D1F44" mb={2}>
-                5. Contact
+                6. Contact
               </Heading>
               <Text color="#475569">
                 For questions regarding these Terms of Service, contact us at{' '}

@@ -1,7 +1,7 @@
 import html
 import logging
 from typing import Dict, Any, List, Optional
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from .baserow_service import baserow_service as airtable_service
 from .email_service import email_service
 
@@ -254,9 +254,52 @@ Reference: {request_id}
             logger.error(f"Error sending quote request to {garage.get('name', 'unknown')}: {str(e)}", exc_info=True)
             return False
     
+    @staticmethod
+    def _gregorian_easter(year: int) -> date:
+        """Compute Gregorian Easter Sunday using the Meeus/Jones/Butcher algorithm."""
+        a = year % 19
+        b = year // 100
+        c = year % 100
+        d = b // 4
+        e = b % 4
+        f = (b + 8) // 25
+        g = (b - f + 1) // 3
+        h = (19 * a + b - d - g + 15) % 30
+        i = c // 4
+        k = c % 4
+        l = (32 + 2 * e + 2 * i - h - k) % 7
+        m = (a + 11 * h + 22 * l) // 451
+        month = (h + l - 7 * m + 114) // 31
+        day = ((h + l - 7 * m + 114) % 31) + 1
+        return date(year, month, day)
+
+    @classmethod
+    def _luxembourg_holidays(cls, year: int) -> set:
+        """Return the 11 official legal public holidays in Luxembourg for a given year."""
+        easter = cls._gregorian_easter(year)
+        return {
+            date(year, 1, 1),               # New Year's Day
+            easter + timedelta(days=1),     # Easter Monday
+            date(year, 5, 1),               # Labour Day
+            date(year, 5, 9),               # Europe Day
+            easter + timedelta(days=39),    # Ascension Day
+            easter + timedelta(days=50),    # Whit Monday
+            date(year, 6, 23),              # National Day
+            date(year, 8, 15),              # Assumption Day
+            date(year, 11, 1),              # All Saints' Day
+            date(year, 12, 25),             # Christmas Day
+            date(year, 12, 26),             # St. Stephen's Day
+        }
+
+    @classmethod
+    def _is_business_day(cls, dt: datetime) -> bool:
+        """Return True if dt falls on a Monday-Friday that is not a Luxembourg public holiday."""
+        d = dt.date()
+        return d.weekday() < 5 and d not in cls._luxembourg_holidays(d.year)
+
     def _calculate_business_days_deadline(self, business_days: int) -> datetime:
         """
-        Calculate deadline date excluding weekends
+        Calculate deadline date excluding weekends and official Luxembourg public holidays.
         
         Args:
             business_days: Number of business days from now
@@ -269,8 +312,7 @@ Reference: {request_id}
         
         while days_added < business_days:
             current += timedelta(days=1)
-            # Skip weekends (Saturday=5, Sunday=6)
-            if current.weekday() < 5:
+            if self._is_business_day(current):
                 days_added += 1
         
         return current
