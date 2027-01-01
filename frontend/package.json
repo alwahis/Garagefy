@@ -19,8 +19,8 @@
   },
   "scripts": {
     "start": "cross-env PORT=3000 react-scripts start",
-    "build": "CI=false react-scripts build",
-    "vercel-build": "CI=false react-scripts build",
+    "build": "CI=false react-scripts build && node scripts/prerender.js",
+    "vercel-build": "CI=false react-scripts build && node scripts/prerender.js",
     "test": "react-scripts test",
     "eject": "react-scripts eject",
     "predeploy": "npm run build",
@@ -46,6 +46,7 @@
   },
   "devDependencies": {
     "@babel/plugin-proposal-private-property-in-object": "^7.21.0",
+    "@emotion/server": "^11.11.0",
     "cross-env": "^7.0.3",
     "eslint-config-react-app": "^7.0.1",
     "gh-pages": "^6.3.0"

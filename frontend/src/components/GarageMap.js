@@ -1,11 +1,10 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box } from '@chakra-ui/react';
 import { useNavigate } from 'react-router-dom';
-import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../i18n/LanguageContext';
 
-function createPinIcon(isActive) {
+function createPinIcon(L, isActive) {
   const fill = isActive ? '#1B4FD8' : '#0F213D';
   const size = isActive ? 30 : 24;
   return L.divIcon({
@@ -36,37 +35,52 @@ const GarageMap = ({
   const mapElRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const layerGroupRef = useRef(null);
+  const leafletRef = useRef(null);
+  const [mapReady, setMapReady] = useState(false);
   const navigate = useNavigate();
   const { t } = useLanguage();
 
   useEffect(() => {
     if (!mapElRef.current || mapInstanceRef.current) return undefined;
+    let cancelled = false;
 
-    const map = L.map(mapElRef.current, {
-      center: [49.68, 6.14],
-      zoom: 9,
-      scrollWheelZoom: false,
+    import('leaflet').then((mod) => {
+      if (cancelled || !mapElRef.current || mapInstanceRef.current) return;
+      const L = mod.default || mod;
+      leafletRef.current = L;
+
+      const map = L.map(mapElRef.current, {
+        center: [49.68, 6.14],
+        zoom: 9,
+        scrollWheelZoom: false,
+      });
+
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
+        maxZoom: 19,
+      }).addTo(map);
+
+      layerGroupRef.current = L.layerGroup().addTo(map);
+      mapInstanceRef.current = map;
+      setMapReady(true);
     });
 
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap contributors',
-      maxZoom: 19,
-    }).addTo(map);
-
-    layerGroupRef.current = L.layerGroup().addTo(map);
-    mapInstanceRef.current = map;
-
     return () => {
-      map.remove();
-      mapInstanceRef.current = null;
-      layerGroupRef.current = null;
+      cancelled = true;
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        layerGroupRef.current = null;
+        setMapReady(false);
+      }
     };
   }, []);
 
   useEffect(() => {
     const map = mapInstanceRef.current;
     const group = layerGroupRef.current;
-    if (!map || !group) return;
+    const L = leafletRef.current;
+    if (!mapReady || !map || !group || !L) return;
 
     group.clearLayers();
     const valid = garages.filter(
@@ -78,7 +92,7 @@ const GarageMap = ({
     valid.forEach((g) => {
       const isActive = focusedSlug && g.slug === focusedSlug;
       const marker = L.marker([g.lat, g.lng], {
-        icon: createPinIcon(isActive),
+        icon: createPinIcon(L, isActive),
         zIndexOffset: isActive ? 500 : 0,
       });
 
@@ -121,7 +135,7 @@ const GarageMap = ({
     } else if (bounds.length > 1) {
       map.fitBounds(bounds, { padding: [32, 32], maxZoom: 11 });
     }
-  }, [garages, focusedSlug, navigate, singleZoom, t]);
+  }, [mapReady, garages, focusedSlug, navigate, singleZoom, t]);
 
   return (
     <Box
