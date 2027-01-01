@@ -12,14 +12,22 @@ export const useLanguage = () => {
 };
 
 export const LanguageProvider = ({ children }) => {
-  const [language, setLanguage] = useState(() => {
-    // Get saved language from localStorage or default to English
-    return localStorage.getItem('garagefy_language') || 'en';
-  });
+  const [language, setLanguage] = useState('en');
 
   useEffect(() => {
-    // Save language preference to localStorage and sync html lang attribute
-    localStorage.setItem('garagefy_language', language);
+    // Restore saved language preference after hydration to avoid SSR mismatches
+    try {
+      const saved = window.localStorage.getItem('garagefy_language');
+      if (saved && translations[saved] && saved !== 'en') {
+        setLanguage(saved);
+      }
+    } catch (_err) {
+      // Ignore storage access errors
+    }
+  }, []);
+
+  useEffect(() => {
+    // Sync html lang attribute
     document.documentElement.lang = language || 'en';
   }, [language]);
 
@@ -30,6 +38,11 @@ export const LanguageProvider = ({ children }) => {
   const changeLanguage = (lang) => {
     if (translations[lang]) {
       setLanguage(lang);
+      try {
+        window.localStorage.setItem('garagefy_language', lang);
+      } catch (_err) {
+        // Ignore storage access errors
+      }
     }
   };
 

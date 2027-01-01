@@ -22,9 +22,9 @@ function ScrollToTop() {
   return null;
 }
 
-function App() {
+export function AppContent() {
   return (
-    <Router>
+    <>
       <ScrollToTop />
       <ChakraProvider theme={theme}>
         <LanguageProvider>
@@ -49,6 +49,14 @@ function App() {
           </Flex>
         </LanguageProvider>
       </ChakraProvider>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }
