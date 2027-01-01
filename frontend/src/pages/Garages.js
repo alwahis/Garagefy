@@ -5,7 +5,6 @@ import {
   Heading,
   Text,
   VStack,
-  HStack,
   Button,
   Input,
   InputGroup,
@@ -16,12 +15,13 @@ import {
   Icon,
   Wrap,
   WrapItem,
-  Link,
 } from '@chakra-ui/react';
-import { Link as RouterLink } from 'react-router-dom';
-import { FiSearch, FiMapPin, FiPhone, FiArrowRight, FiCheckCircle } from 'react-icons/fi';
+import { FiSearch, FiMap } from 'react-icons/fi';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useGarages } from '../hooks/useGarages';
+import GarageCard from '../components/GarageCard';
+import GarageMap from '../components/GarageMap';
+import { VerifiedExplainer } from '../components/VerifiedInfo';
 
 const COUNTRY_TABS = [
   { code: 'ALL', key: 'countryAll' },
@@ -45,6 +45,7 @@ const Garages = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCountry, setSelectedCountry] = useState('ALL');
   const [selectedSpecialty, setSelectedSpecialty] = useState('ALL');
+  const [showMap, setShowMap] = useState(true);
 
   const countryCounts = useMemo(() => {
     const counts = { ALL: garages.length, LU: 0, BE: 0, FR: 0, DE: 0 };
@@ -74,299 +75,240 @@ const Garages = () => {
   };
 
   return (
-    <Box className="garagefy-yellow-canvas" minH="calc(100vh - 64px)">
+    <Box bg="ink.50" minH="calc(100vh - 64px)">
+      {/* Band 1: Yellow Directory Header */}
+      <Box as="section" bg="sun.400" borderBottom="1px solid" borderColor="border.onYellow">
+        <Container maxW="1120px" py={{ base: 10, md: 12 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={6} align="stretch">
+            <VStack spacing={2} align="flex-start">
+              <Heading as="h1" textStyle="h1">
+                {t('garagesTitle')}
+              </Heading>
+              <Text textStyle="lead" color="ink.800" maxW="720px">
+                {t('garagesSubtitle').replace('{count}', garages.length)}
+              </Text>
+            </VStack>
+
+            {/* Always-visible Verified explanation directly beside directory */}
+            <VerifiedExplainer onYellow />
+          </VStack>
+        </Container>
+      </Box>
+
+      {/* Band 2: Filters, Interactive Map & Real Workshops Grid */}
       <Container maxW="1120px" py={{ base: 8, md: 12 }} px={{ base: 4, md: 6 }}>
-        {/* Clean Directory Header */}
-        <VStack spacing={3} textAlign="center" mb={{ base: 6, md: 8 }}>
-          <Heading as="h1" fontSize={{ base: '2xl', sm: '3xl', md: '4xl' }} color="#0D1F44">
-            {t('garagesTitle')}
-          </Heading>
-          <Text fontSize={{ base: 'sm', md: 'md' }} color="rgba(13, 31, 68, 0.84)" maxW="680px">
-            {t('garagesSubtitle').replace('{count}', garages.length)}
-          </Text>
-        </VStack>
+        <VStack spacing={8} align="stretch">
+          {/* Flat Search & Filter Panel */}
+          <Box
+            bg="white"
+            border="1px solid"
+            borderColor="ink.200"
+            borderTop="4px solid"
+            borderTopColor="brand.600"
+            borderRadius="2xl"
+            p={{ base: 4, md: 6 }}
+          >
+            <VStack align="stretch" spacing={4}>
+              <Flex direction={{ base: 'column', sm: 'row' }} gap={3}>
+                <InputGroup flex="1">
+                  <InputLeftElement pointerEvents="none" h="48px">
+                    <Icon as={FiSearch} boxSize={4} color="ink.600" aria-hidden="true" />
+                  </InputLeftElement>
+                  <Input
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder={t('garagesSearchPlaceholder')}
+                    bg="ink.50"
+                    color="ink.900"
+                    h="48px"
+                  />
+                </InputGroup>
 
-        {/* Elevated White Search & Filter Bar Card */}
-        <Box
-          className="garagefy-card"
-          borderRadius="2xl"
-          borderTop="4px solid #0B5ED7"
-          p={{ base: 4, md: 6 }}
-          mb={7}
-        >
-          <VStack align="stretch" spacing={4}>
-            <InputGroup size="lg">
-              <InputLeftElement pointerEvents="none" h="48px">
-                <Icon as={FiSearch} color="#64748B" aria-hidden="true" />
-              </InputLeftElement>
-              <Input
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('garagesSearchPlaceholder')}
-                bg="#F8FAFC"
-                color="#0D1F44"
-                h="48px"
-              />
-            </InputGroup>
+                <Button
+                  type="button"
+                  variant={showMap ? 'secondary' : 'outline'}
+                  size="md"
+                  flexShrink={0}
+                  leftIcon={<Icon as={FiMap} boxSize={4} aria-hidden="true" />}
+                  onClick={() => setShowMap((v) => !v)}
+                >
+                  {showMap ? t('garagesHideMap') : t('garagesShowMap')}
+                </Button>
+              </Flex>
 
-            <Wrap spacing={2}>
-              {COUNTRY_TABS.map((tab) => {
-                const active = selectedCountry === tab.code;
-                return (
-                  <WrapItem key={tab.code}>
-                    <Button
-                      size="sm"
-                      h="38px"
-                      px={4}
-                      borderRadius="full"
-                      onClick={() => setSelectedCountry(tab.code)}
-                      bg={active ? '#0B5ED7' : 'white'}
-                      color={active ? 'white' : '#0D1F44'}
-                      border="1.5px solid"
-                      borderColor={active ? '#0B5ED7' : '#CBD5E1'}
-                      _hover={{ bg: active ? '#094BB3' : '#F8FAFC', borderColor: '#0B5ED7' }}
-                      rightIcon={
-                        <Badge
-                          borderRadius="full"
-                          bg={active ? 'rgba(255,255,255,0.22)' : '#FFF6CC'}
-                          color={active ? 'white' : '#0D1F44'}
-                          px={2}
-                          className="tabular-nums"
-                        >
-                          {countryCounts[tab.code]}
-                        </Badge>
-                      }
-                    >
-                      {t(tab.key)}
-                    </Button>
-                  </WrapItem>
-                );
-              })}
-            </Wrap>
-
-            <Flex
-              direction={{ base: 'column', md: 'row' }}
-              justify="space-between"
-              align={{ base: 'start', md: 'center' }}
-              gap={3}
-              pt={1}
-              borderTop="1px solid rgba(13, 31, 68, 0.08)"
-            >
+              {/* Country Region Tabs */}
               <Wrap spacing={2}>
-                {SPECIALTY_FILTERS.map((spec) => {
-                  const active = selectedSpecialty === spec.id;
+                {COUNTRY_TABS.map((tab) => {
+                  const active = selectedCountry === tab.code;
                   return (
-                    <WrapItem key={spec.id}>
+                    <WrapItem key={tab.code}>
                       <Button
-                        size="xs"
-                        h="32px"
-                        px={3}
-                        borderRadius="lg"
-                        onClick={() => setSelectedSpecialty(spec.id)}
-                        bg={active ? '#0D1F44' : '#F8FAFC'}
-                        color={active ? 'white' : '#475569'}
-                        border="1px solid"
-                        borderColor={active ? '#0D1F44' : '#E2E8F0'}
-                        _hover={{ bg: active ? '#163166' : '#EBF3FF', color: active ? 'white' : '#0B5ED7' }}
+                        type="button"
+                        size="sm"
+                        borderRadius="full"
+                        onClick={() => setSelectedCountry(tab.code)}
+                        bg={active ? 'brand.600' : 'white'}
+                        color={active ? 'white' : 'ink.900'}
+                        border="1.5px solid"
+                        borderColor={active ? 'brand.600' : 'ink.300'}
+                        _hover={{
+                          bg: active ? 'brand.700' : 'ink.50',
+                          borderColor: active ? 'brand.700' : 'brand.600',
+                        }}
+                        rightIcon={
+                          <Badge
+                            borderRadius="full"
+                            bg={active ? 'rgba(255,255,255,0.22)' : 'sun.100'}
+                            color={active ? 'white' : 'ink.900'}
+                            px={2}
+                            fontSize="12px"
+                            fontWeight="700"
+                            className="tabular-nums"
+                          >
+                            {countryCounts[tab.code]}
+                          </Badge>
+                        }
                       >
-                        {t(spec.key)}
+                        {t(tab.key)}
                       </Button>
                     </WrapItem>
                   );
                 })}
               </Wrap>
 
-              <Text fontSize="sm" color="#0D1F44" fontWeight="700" className="tabular-nums" flexShrink={0}>
-                {t('garagesShowing')
-                  .replace('{count}', filteredGarages.length)
-                  .replace('{total}', garages.length)}
-              </Text>
-            </Flex>
-          </VStack>
-        </Box>
-
-        {/* Workshop Cards Grid (3 columns desktop, clean typography-led cards) */}
-        {filteredGarages.length === 0 ? (
-          <Box className="garagefy-card" p={10} borderRadius="2xl" textAlign="center">
-            <Heading as="h2" size="md" color="#0D1F44" mb={2}>
-              {t('garagesEmptyTitle')}
-            </Heading>
-            <Text color="#475569" mb={5}>
-              {t('garagesEmptyDesc')}
-            </Text>
-            <Button variant="primary" onClick={resetFilters}>
-              {t('garagesResetFilters')}
-            </Button>
-          </Box>
-        ) : (
-          <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={5}>
-            {filteredGarages.map((garage) => (
+              {/* Specialty Filters & Result Counter */}
               <Flex
-                key={garage.slug}
-                direction="column"
+                direction={{ base: 'column', md: 'row' }}
                 justify="space-between"
-                className="garagefy-card"
-                borderRadius="2xl"
-                p={5}
-                transition="transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease"
-                _hover={{
-                  transform: 'translateY(-2px)',
-                  borderColor: '#0B5ED7',
-                  boxShadow: '0 24px 50px -15px rgba(13, 31, 68, 0.24)',
-                }}
+                align={{ base: 'flex-start', md: 'center' }}
+                gap={4}
+                pt={4}
+                borderTop="1px solid"
+                borderColor="ink.200"
               >
-                <Box>
-                  {/* Region & Verified Header */}
-                  <Flex justify="space-between" align="center" gap={2} mb={3} flexWrap="wrap">
-                    <Badge
-                      px={2.5}
-                      py={1}
-                      borderRadius="full"
-                      bg="#FFF6CC"
-                      color="#0D1F44"
-                      border="1px solid #F2D25C"
-                      fontSize="11px"
-                      fontWeight="700"
-                    >
-                      {garage.country} · {garage.town}
-                    </Badge>
-                    <HStack
-                      px={2.5}
-                      py={1}
-                      borderRadius="full"
-                      bg="#E8F7F0"
-                      color="#0E8A5F"
-                      spacing={1}
-                    >
-                      <Icon as={FiCheckCircle} boxSize={3} aria-hidden="true" />
-                      <Text fontSize="11px" fontWeight="700">
-                        {t('garagesVerifiedBadge')}
-                      </Text>
-                    </HStack>
-                  </Flex>
-
-                  {/* Workshop Name */}
-                  <Heading
-                    as={RouterLink}
-                    to={`/garages/${garage.slug}`}
-                    fontSize="lg"
-                    fontWeight="800"
-                    color="#0D1F44"
-                    display="block"
-                    mb={2}
-                    _hover={{ color: '#0B5ED7', textDecoration: 'none' }}
-                  >
-                    {garage.name}
-                  </Heading>
-
-                  {/* Address */}
-                  <HStack align="start" spacing={2} color="#475569" fontSize="xs" mb={3.5}>
-                    <Icon as={FiMapPin} mt={0.5} flexShrink={0} color="#0B5ED7" aria-hidden="true" />
-                    <Text lineHeight="1.5">{garage.address}</Text>
-                  </HStack>
-
-                  {/* Specialties Tags */}
-                  <Wrap spacing={1.5} mb={4}>
-                    {(garage.specialties_list || []).slice(0, 3).map((tag, idx) => (
-                      <WrapItem key={idx}>
-                        <Badge
-                          bg="#EBF3FF"
-                          color="#0B5ED7"
-                          fontWeight="600"
-                          fontSize="11px"
-                          px={2.5}
-                          py={0.5}
+                <Wrap spacing={2}>
+                  {SPECIALTY_FILTERS.map((spec) => {
+                    const active = selectedSpecialty === spec.id;
+                    return (
+                      <WrapItem key={spec.id}>
+                        <Button
+                          type="button"
+                          size="xs"
                           borderRadius="lg"
-                          textTransform="none"
+                          onClick={() => setSelectedSpecialty(spec.id)}
+                          bg={active ? 'ink.900' : 'ink.50'}
+                          color={active ? 'white' : 'ink.700'}
+                          border="1px solid"
+                          borderColor={active ? 'ink.900' : 'ink.200'}
+                          _hover={{
+                            bg: active ? 'ink.800' : 'brand.50',
+                            color: active ? 'white' : 'brand.800',
+                            borderColor: active ? 'ink.800' : 'brand.200',
+                          }}
                         >
-                          {tag}
-                        </Badge>
+                          {t(spec.key)}
+                        </Button>
                       </WrapItem>
-                    ))}
-                  </Wrap>
-                </Box>
+                    );
+                  })}
+                </Wrap>
 
-                <VStack spacing={3} pt={3} borderTop="1px solid rgba(13, 31, 68, 0.08)" align="stretch">
-                  {garage.phone && (
-                    <Link
-                      href={`tel:${garage.phone.replace(/\s+/g, '')}`}
-                      display="inline-flex"
-                      alignItems="center"
-                      gap={2}
-                      fontSize="xs"
-                      fontWeight="600"
-                      color="#475569"
-                      _hover={{ color: '#0B5ED7', textDecoration: 'none' }}
-                    >
-                      <Icon as={FiPhone} color="#0B5ED7" aria-hidden="true" />
-                      <Text as="span" className="tabular-nums">
-                        {garage.phone}
-                      </Text>
-                    </Link>
-                  )}
-
-                  <HStack spacing={2}>
-                    <Button
-                      as={RouterLink}
-                      to={`/garages/${garage.slug}`}
-                      flex="1"
-                      size="sm"
-                      h="40px"
-                      variant="primary"
-                      rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
-                    >
-                      {t('garagesViewProfile')}
-                    </Button>
-                    <Button
-                      as={RouterLink}
-                      to={`/fix-it?garage=${encodeURIComponent(garage.slug)}`}
-                      size="sm"
-                      h="40px"
-                      variant="outline"
-                    >
-                      {t('garagesRequestQuoteShort')}
-                    </Button>
-                  </HStack>
-                </VStack>
+                <Text fontSize="14px" color="ink.900" fontWeight="700" className="tabular-nums" flexShrink={0}>
+                  {t('garagesShowing')
+                    .replace('{count}', filteredGarages.length)
+                    .replace('{total}', garages.length)}
+                </Text>
               </Flex>
-            ))}
-          </SimpleGrid>
-        )}
-
-        {/* Compact Body Shop Owners Callout */}
-        <Box
-          mt={10}
-          className="garagefy-card"
-          p={{ base: 6, md: 8 }}
-          borderRadius="2xl"
-          borderTop="4px solid #0B5ED7"
-        >
-          <Flex
-            direction={{ base: 'column', md: 'row' }}
-            align={{ base: 'start', md: 'center' }}
-            justify="space-between"
-            gap={4}
-          >
-            <VStack align="start" spacing={1}>
-              <Heading as="h2" size="md" color="#0D1F44">
-                {t('ownerBannerTitle')}
-              </Heading>
-              <Text fontSize="sm" color="#475569" maxW="680px">
-                {t('ownerBannerDesc')}
-              </Text>
             </VStack>
-            <Button
-              as="a"
-              href="mailto:info@garagefy.app?subject=Garagefy%20Body%20Shop%20Listing"
-              variant="primary"
-              h="46px"
-              px={6}
-              flexShrink={0}
+          </Box>
+
+          {/* Interactive Regional Map of Filtered Real Shops */}
+          {showMap && filteredGarages.length > 0 && (
+            <Box
+              bg="white"
+              border="1px solid"
+              borderColor="ink.200"
+              borderRadius="2xl"
+              p={4}
             >
-              {t('ownerBannerContactBtn')}
-            </Button>
-          </Flex>
-        </Box>
+              <VStack spacing={3} align="stretch">
+                <Flex justify="space-between" align="center" flexWrap="wrap" gap={2} px={1}>
+                  <Text fontSize="14px" fontWeight="700" color="ink.900">
+                    {t('homeMapTitle')}
+                  </Text>
+                  <Text fontSize="13px" color="ink.600">
+                    {t('homeMapSub')}
+                  </Text>
+                </Flex>
+                <GarageMap garages={filteredGarages} height={{ base: '280px', md: '360px' }} />
+              </VStack>
+            </Box>
+          )}
+
+          {/* Workshop Cards Grid */}
+          {filteredGarages.length === 0 ? (
+            <Box
+              bg="white"
+              border="1px solid"
+              borderColor="ink.200"
+              p={{ base: 8, md: 12 }}
+              borderRadius="2xl"
+              textAlign="center"
+            >
+              <Heading as="h2" textStyle="h3" mb={2}>
+                {t('garagesEmptyTitle')}
+              </Heading>
+              <Text textStyle="bodySm" color="ink.700" mb={6}>
+                {t('garagesEmptyDesc')}
+              </Text>
+              <Button type="button" variant="primary" size="md" onClick={resetFilters}>
+                {t('garagesResetFilters')}
+              </Button>
+            </Box>
+          ) : (
+            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+              {filteredGarages.map((garage) => (
+                <GarageCard key={garage.slug} garage={garage} />
+              ))}
+            </SimpleGrid>
+          )}
+
+          {/* Body Shop Owners Callout */}
+          <Box
+            bg="white"
+            p={{ base: 6, md: 8 }}
+            borderRadius="2xl"
+            border="1px solid"
+            borderColor="ink.200"
+            borderLeft="4px solid"
+            borderLeftColor="brand.600"
+          >
+            <Flex
+              direction={{ base: 'column', md: 'row' }}
+              align={{ base: 'flex-start', md: 'center' }}
+              justify="space-between"
+              gap={6}
+            >
+              <VStack align="flex-start" spacing={2}>
+                <Heading as="h2" textStyle="h3">
+                  {t('ownerBannerTitle')}
+                </Heading>
+                <Text textStyle="bodySm" color="ink.700" maxW="640px">
+                  {t('ownerBannerDesc')}
+                </Text>
+              </VStack>
+              <Button
+                as="a"
+                href="mailto:info@garagefy.app?subject=Garagefy%20Body%20Shop%20Listing"
+                variant="primary"
+                size="md"
+                flexShrink={0}
+              >
+                {t('ownerBannerContactBtn')}
+              </Button>
+            </Flex>
+          </Box>
+        </VStack>
       </Container>
     </Box>
   );

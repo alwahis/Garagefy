@@ -237,6 +237,22 @@ export const translations = {
     termsTitle: "Terms of Service",
     imprintTitle: "Legal Notice / Imprint",
     legalBackHome: "Back to Home",
+
+    // Verified Transparency & Real Garage Discovery
+    verifiedInfoBtnLabel: "What does Verified Independent mean?",
+    verifiedTitle: "What “Verified Independent” means",
+    verifiedCheckedLabel: "What we check:",
+    verifiedCheckedDesc: "Each listed shop is checked as an active independent body shop (carrosserie) with a real street address and public contact details — not a large dealership chain.",
+    verifiedNotGuaranteeLabel: "What it does not guarantee:",
+    verifiedNotGuaranteeDesc: "Garagefy does not inspect workmanship, certify repair quality, set prices, or guarantee warranties or availability. Any repair agreement is directly between you and the workshop you choose.",
+    verifiedShortInline: "Checked as an active independent body shop with real address & contact details — does not guarantee repair quality, pricing, or warranties.",
+    homeFeaturedHint: "Browse real partner workshops by region or open any shop's dedicated page.",
+    garagesShowMap: "Show Map",
+    garagesHideMap: "Hide Map",
+    garageListedReviewLabel: "Public listing note:",
+    fixItNetworkTitle: "Real independent shops receiving your request",
+    fixItNetworkDesc: "Your anonymous request is sent to {total} independent body shops ({lu} LU · {be} BE · {fr} FR · {de} DE).",
+    fixItNetworkBrowseLink: "Browse all {total} shops",
   },
 
   fr: {
@@ -477,6 +493,22 @@ export const translations = {
     termsTitle: "Conditions d'utilisation",
     imprintTitle: "Mentions légales",
     legalBackHome: "Retour à l'accueil",
+
+    // Verified Transparency & Real Garage Discovery
+    verifiedInfoBtnLabel: "Que signifie Indépendant Vérifié ?",
+    verifiedTitle: "Ce que signifie « Indépendant Vérifié »",
+    verifiedCheckedLabel: "Ce que nous vérifions :",
+    verifiedCheckedDesc: "Chaque atelier référencé est vérifié comme carrosserie indépendante active, avec une adresse physique réelle et des coordonnées publiques — hors grands groupes concessionnaires.",
+    verifiedNotGuaranteeLabel: "Ce que cela ne garantit pas :",
+    verifiedNotGuaranteeDesc: "Garagefy ne contrôle pas la qualité des réparations, ne fixe pas les tarifs et ne garantit ni les délais ni les garanties. Le contrat de réparation est toujours conclu directement entre vous et l'atelier choisi.",
+    verifiedShortInline: "Atelier indépendant actif avec adresse et coordonnées vérifiées — ne garantit ni la qualité des travaux, ni les prix, ni les garanties.",
+    homeFeaturedHint: "Filtrez de vraies carrosseries partenaires par région ou ouvrez la fiche de chaque atelier.",
+    garagesShowMap: "Afficher la carte",
+    garagesHideMap: "Masquer la carte",
+    garageListedReviewLabel: "Note publique indiquée :",
+    fixItNetworkTitle: "De vrais ateliers indépendants reçoivent votre demande",
+    fixItNetworkDesc: "Votre demande anonyme est envoyée à {total} carrosseries indépendantes ({lu} LU · {be} BE · {fr} FR · {de} DE).",
+    fixItNetworkBrowseLink: "Voir les {total} ateliers",
   },
 
   de: {
@@ -717,6 +749,22 @@ export const translations = {
     termsTitle: "Nutzungsbedingungen",
     imprintTitle: "Impressum",
     legalBackHome: "Zur Startseite",
+
+    // Verified Transparency & Real Garage Discovery
+    verifiedInfoBtnLabel: "Was bedeutet Geprüfter Fachbetrieb?",
+    verifiedTitle: "Was „Geprüfter Fachbetrieb“ bedeutet",
+    verifiedCheckedLabel: "Was wir prüfen:",
+    verifiedCheckedDesc: "Jeder gelistete Betrieb wird als aktiver, unabhängiger Karosseriebetrieb mit realer Straßenadresse und öffentlichen Kontaktdaten geprüft — keine großen Autohausketten.",
+    verifiedNotGuaranteeLabel: "Was nicht garantiert wird:",
+    verifiedNotGuaranteeDesc: "Garagefy prüft nicht die Arbeitsqualität vor Ort, legt keine Preise fest und garantiert weder Garantieleistungen noch Verfügbarkeit. Der Reparaturvertrag entsteht direkt zwischen Ihnen und der gewählten Werkstatt.",
+    verifiedShortInline: "Als aktiver freier Karosseriebetrieb mit echter Adresse & Kontaktdaten geprüft — keine Garantie für Arbeitsqualität, Preise oder Gewährleistung.",
+    homeFeaturedHint: "Echte Partnerbetriebe nach Region filtern oder direkt das Werkstattprofil öffnen.",
+    garagesShowMap: "Karte anzeigen",
+    garagesHideMap: "Karte ausblenden",
+    garageListedReviewLabel: "Öffentlicher Hinweis:",
+    fixItNetworkTitle: "Echte freie Werkstätten erhalten Ihre Anfrage",
+    fixItNetworkDesc: "Ihre anonyme Anfrage geht an {total} freie Karosseriebetriebe ({lu} LU · {be} BE · {fr} FR · {de} DE).",
+    fixItNetworkBrowseLink: "Alle {total} Betriebe ansehen",
   },
 
   lb: {
@@ -957,5 +1005,21 @@ export const translations = {
     termsTitle: "Notzungsbedingungen",
     imprintTitle: "Impressum",
     legalBackHome: "Zréck op d'Startsäit",
+
+    // Verified Transparency & Real Garage Discovery
+    verifiedInfoBtnLabel: "Wat bedeit Gepréiften Onofhängeg?",
+    verifiedTitle: "Wat „Gepréiften Onofhängeg“ bedeit",
+    verifiedCheckedLabel: "Wat mir préiwen:",
+    verifiedCheckedDesc: "All opgelëschte Betrib gëtt als aktiv onofhängeg Karosserie mat richteger Adress an ëffentleche Kontaktdaten gepréift — keng grouss Konzessionärs-Ketten.",
+    verifiedNotGuaranteeLabel: "Wat et net garantéiert:",
+    verifiedNotGuaranteeDesc: "Garagefy kontrolléiert keng Reparaturqualitéit, setzt keng Präisser fest a garantéiert keng Garantien oder Disponibilitéit. De Reparaturvertrag ass ëmmer direkt tëscht Iech an dem gewielten Atelier.",
+    verifiedShortInline: "Als aktiv onofhängeg Karosserie mat richteger Adress & Kontaktdaten gepréift — garantéiert keng Aarbechtsqualitéit, Präisser oder Garantien.",
+    homeFeaturedHint: "Filtert echt Partner-Betriber no Regioun oder maacht direkt d'Profilsäit op.",
+    garagesShowMap: "Kaart uweisen",
+    garagesHideMap: "Kaart verstoppen",
+    garageListedReviewLabel: "Ëffentlech Notiz:",
+    fixItNetworkTitle: "Echt onofhängeg Betriber kréien Är Ufro",
+    fixItNetworkDesc: "Är anonym Ufro geet u {total} onofhängeg Karosserien ({lu} LU · {be} BE · {fr} FR · {de} DE).",
+    fixItNetworkBrowseLink: "All {total} Betriber kucken",
   },
 };

@@ -50,48 +50,46 @@ const Navbar = () => {
   return (
     <Box
       as="nav"
-      bg="rgba(255, 224, 71, 0.92)"
-      backdropFilter="blur(12px)"
-      color="#0D1F44"
+      bg="sun.400"
+      color="ink.900"
       borderBottom="1px solid"
-      borderColor="rgba(13, 31, 68, 0.10)"
+      borderColor="border.onYellow"
       position="sticky"
       top="0"
       zIndex="999"
     >
-      <Container maxW="container.xl" py={2.5} px={{ base: 4, md: 6 }}>
-        <Flex align="center" justify="space-between" gap={3}>
-          {/* Original Garagefy Emblem + Wordmark */}
+      <Container maxW="1120px" h="64px" px={{ base: 4, md: 6 }}>
+        <Flex align="center" justify="space-between" h="100%" gap={4}>
+          {/* Garagefy Brand Emblem + Wordmark */}
           <Link
             as={RouterLink}
             to="/"
             display="flex"
             alignItems="center"
-            _hover={{ opacity: 0.88, textDecoration: 'none' }}
+            _hover={{ opacity: 0.85, textDecoration: 'none' }}
             flexShrink={0}
           >
             <Image
               src="/garagefy-logo.svg"
               alt="Garagefy"
-              h={{ base: '30px', md: '36px' }}
+              h={{ base: '32px', md: '32px' }}
               w="auto"
             />
           </Link>
 
           {/* Desktop Navigation Pills */}
-          <HStack spacing={1.5} display={{ base: 'none', md: 'flex' }}>
+          <HStack spacing={2} display={{ base: 'none', md: 'flex' }}>
             <Button
               as={RouterLink}
               to="/"
               variant="ghost"
               size="sm"
-              h="38px"
               px={4}
               borderRadius="full"
-              color="#0D1F44"
-              bg={isActive('/') ? 'rgba(13, 31, 68, 0.10)' : 'transparent'}
+              color="ink.900"
+              bg={isActive('/') ? 'rgba(17, 17, 17, 0.10)' : 'transparent'}
               fontWeight={isActive('/') ? '700' : '600'}
-              _hover={{ bg: 'rgba(13, 31, 68, 0.08)' }}
+              aria-current={isActive('/') ? 'page' : undefined}
             >
               {t('navHome')}
             </Button>
@@ -100,65 +98,65 @@ const Navbar = () => {
               to="/garages"
               variant="ghost"
               size="sm"
-              h="38px"
               px={4}
               borderRadius="full"
-              color="#0D1F44"
-              bg={isActive('/garages') ? 'rgba(13, 31, 68, 0.10)' : 'transparent'}
+              color="ink.900"
+              bg={isActive('/garages') ? 'rgba(17, 17, 17, 0.10)' : 'transparent'}
               fontWeight={isActive('/garages') ? '700' : '600'}
-              _hover={{ bg: 'rgba(13, 31, 68, 0.08)' }}
+              aria-current={isActive('/garages') ? 'page' : undefined}
             >
               {t('navGarages')} ({garages.length})
             </Button>
           </HStack>
 
-          {/* Right Controls: Crisp Language Menu + Cobalt Blue CTA + Mobile Drawer Trigger */}
-          <HStack spacing={2.5} flexShrink={0}>
+          {/* Right Controls: Language Selector, Primary Blue CTA, Mobile Menu */}
+          <HStack spacing={2} flexShrink={0}>
             <Menu placement="bottom-end" isLazy>
               <MenuButton
                 as={Button}
                 size="sm"
-                h="40px"
-                px={{ base: 2.5, md: 3.5 }}
+                px={3}
                 bg="white"
-                color="#0D1F44"
-                border="1px solid"
-                borderColor="rgba(13, 31, 68, 0.14)"
+                color="ink.900"
+                border="1.5px solid"
+                borderColor="border.onYellow"
                 borderRadius="xl"
-                boxShadow="0 2px 8px rgba(13, 31, 68, 0.06)"
-                _hover={{ bg: '#F8FAFC', borderColor: '#0B5ED7' }}
-                _active={{ bg: '#EBF3FF' }}
-                leftIcon={<Icon as={FiGlobe} color="#0B5ED7" aria-hidden="true" />}
-                rightIcon={<Icon as={FiChevronDown} color="#475569" aria-hidden="true" />}
+                boxShadow="none"
+                _hover={{ bg: 'sun.50', borderColor: 'brand.800' }}
+                _active={{ bg: 'brand.50' }}
+                leftIcon={<Icon as={FiGlobe} boxSize={4} color="brand.800" aria-hidden="true" />}
+                rightIcon={<Icon as={FiChevronDown} boxSize={4} color="ink.700" aria-hidden="true" />}
                 aria-label={t('navLanguage')}
               >
-                <Text as="span" fontSize="xs" fontWeight="700" letterSpacing="0.04em">
+                <Text as="span" fontSize="12px" fontWeight="700" letterSpacing="0.04em">
                   {currentLang.short}
                 </Text>
               </MenuButton>
               <MenuList
                 bg="white"
-                borderColor="rgba(13, 31, 68, 0.10)"
+                borderColor="ink.200"
                 borderRadius="xl"
-                color="#0D1F44"
-                minW="184px"
-                py={1.5}
-                boxShadow="0 16px 36px rgba(13, 31, 68, 0.16)"
+                color="ink.900"
+                minW="192px"
+                py={2}
+                boxShadow="floating"
                 zIndex={1500}
               >
                 {LANGUAGES.map((lang) => (
                   <MenuItem
                     key={lang.code}
-                    bg={lang.code === language ? '#EBF3FF' : 'transparent'}
-                    color={lang.code === language ? '#0B5ED7' : '#0D1F44'}
-                    _hover={{ bg: '#F8FAFC' }}
+                    bg={lang.code === language ? 'brand.50' : 'transparent'}
+                    color={lang.code === language ? 'brand.800' : 'ink.900'}
+                    _hover={{ bg: 'ink.50' }}
                     onClick={() => changeLanguage(lang.code)}
-                    fontSize="sm"
+                    fontSize="14px"
                     fontWeight={lang.code === language ? '700' : '500'}
                     justifyContent="space-between"
+                    px={4}
+                    py={2}
                   >
                     <Text as="span">{lang.name}</Text>
-                    <Text as="span" fontSize="xs" color="#64748B" fontWeight="700">
+                    <Text as="span" fontSize="12px" color="ink.600" fontWeight="700">
                       {lang.short}
                     </Text>
                   </MenuItem>
@@ -171,10 +169,8 @@ const Navbar = () => {
               to="/fix-it"
               variant="primary"
               size="sm"
-              h="40px"
-              px={4}
               display={{ base: 'none', md: 'inline-flex' }}
-              rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
+              rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
             >
               {t('navGetQuotes')}
             </Button>
@@ -186,40 +182,41 @@ const Navbar = () => {
               onClick={onOpen}
               h="40px"
               w="40px"
+              minW="40px"
               bg="white"
-              color="#0D1F44"
-              border="1px solid"
-              borderColor="rgba(13, 31, 68, 0.14)"
+              color="ink.900"
+              border="1.5px solid"
+              borderColor="border.onYellow"
               borderRadius="xl"
-              boxShadow="0 2px 8px rgba(13, 31, 68, 0.06)"
-              _hover={{ bg: '#F8FAFC' }}
+              boxShadow="none"
+              _hover={{ bg: 'sun.50', borderColor: 'brand.800' }}
             />
           </HStack>
         </Flex>
       </Container>
 
-      {/* Clean White Mobile Drawer with Signature Yellow Top Accent */}
+      {/* Mobile Drawer */}
       <Drawer isOpen={isOpen} placement="right" onClose={onClose}>
-        <DrawerOverlay bg="rgba(13, 31, 68, 0.35)" backdropFilter="blur(4px)" />
-        <DrawerContent bg="white" color="#0D1F44" borderTop="4px solid #FFD426">
-          <DrawerCloseButton aria-label={t('navCloseMenu')} size="lg" top={3.5} right={3} />
-          <DrawerHeader borderBottom="1px solid" borderColor="rgba(13, 31, 68, 0.08)" py={4}>
-            <Image src="/garagefy-logo.svg" alt="Garagefy" h="30px" w="auto" />
+        <DrawerOverlay bg="rgba(17, 17, 17, 0.45)" />
+        <DrawerContent bg="white" color="ink.900" borderTop="4px solid" borderColor="sun.400">
+          <DrawerCloseButton aria-label={t('navCloseMenu')} size="lg" top={3} right={3} color="ink.900" />
+          <DrawerHeader borderBottom="1px solid" borderColor="ink.200" py={4} px={6}>
+            <Image src="/garagefy-logo.svg" alt="Garagefy" h="32px" w="auto" />
           </DrawerHeader>
-          <DrawerBody py={6}>
-            <VStack spacing={2.5} align="stretch">
+          <DrawerBody p={6}>
+            <VStack spacing={2} align="stretch">
               <Button
                 as={RouterLink}
                 to="/"
                 onClick={onClose}
                 justifyContent="flex-start"
-                leftIcon={<Icon as={FiHome} color={isActive('/') ? '#0B5ED7' : '#475569'} aria-hidden="true" />}
-                h="48px"
-                borderRadius="xl"
-                bg={isActive('/') ? '#EBF3FF' : 'transparent'}
-                color={isActive('/') ? '#0B5ED7' : '#0D1F44'}
+                leftIcon={<Icon as={FiHome} boxSize={4} color={isActive('/') ? 'brand.800' : 'ink.700'} aria-hidden="true" />}
+                size="md"
+                px={4}
+                bg={isActive('/') ? 'brand.50' : 'transparent'}
+                color={isActive('/') ? 'brand.800' : 'ink.900'}
                 fontWeight={isActive('/') ? '700' : '600'}
-                _hover={{ bg: '#F8FAFC' }}
+                _hover={{ bg: 'ink.50' }}
               >
                 {t('navHome')}
               </Button>
@@ -228,40 +225,42 @@ const Navbar = () => {
                 to="/garages"
                 onClick={onClose}
                 justifyContent="space-between"
-                leftIcon={<Icon as={FiMapPin} color={isActive('/garages') ? '#0B5ED7' : '#475569'} aria-hidden="true" />}
-                h="48px"
-                borderRadius="xl"
-                bg={isActive('/garages') ? '#EBF3FF' : 'transparent'}
-                color={isActive('/garages') ? '#0B5ED7' : '#0D1F44'}
+                leftIcon={<Icon as={FiMapPin} boxSize={4} color={isActive('/garages') ? 'brand.800' : 'ink.700'} aria-hidden="true" />}
+                size="md"
+                px={4}
+                bg={isActive('/garages') ? 'brand.50' : 'transparent'}
+                color={isActive('/garages') ? 'brand.800' : 'ink.900'}
                 fontWeight={isActive('/garages') ? '700' : '600'}
-                _hover={{ bg: '#F8FAFC' }}
+                _hover={{ bg: 'ink.50' }}
               >
                 <Text as="span" flex="1" textAlign="left">
                   {t('navGarages')}
                 </Text>
                 <Text
                   as="span"
-                  fontSize="xs"
+                  fontSize="12px"
                   fontWeight="700"
-                  color="#0B5ED7"
-                  bg="#EBF3FF"
-                  px={2.5}
-                  py={0.5}
+                  color="brand.800"
+                  bg="brand.50"
+                  border="1px solid"
+                  borderColor="brand.200"
+                  px={2}
+                  py={1}
                   borderRadius="full"
                   className="tabular-nums"
                 >
                   {garages.length}
                 </Text>
               </Button>
-              <Box pt={3}>
+              <Box pt={4}>
                 <Button
                   as={RouterLink}
                   to="/fix-it"
                   onClick={onClose}
                   variant="primary"
+                  size="md"
                   w="100%"
-                  h="50px"
-                  rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
+                  rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
                 >
                   {t('navGetQuotes')}
                 </Button>

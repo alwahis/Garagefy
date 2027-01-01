@@ -1,3 +1,24 @@
+:root {
+  --gf-yellow: #FFD426;
+  --gf-yellow-soft: #FFFDF2;
+  --gf-yellow-tint: #FFF6CC;
+  --gf-yellow-border: #FFE57A;
+  --gf-blue: #0B5ED7;
+  --gf-blue-hover: #094BB3;
+  --gf-blue-deep: #012EAF;
+  --gf-blue-tint: #EBF3FF;
+  --gf-blue-border: #B3D1FF;
+  --gf-black: #111111;
+  --gf-ink-secondary: #3D3D3D;
+  --gf-ink-muted: #595959;
+  --gf-white: #FFFFFF;
+  --gf-surface-subtle: #F7F7F7;
+  --gf-border-subtle: #E5E5E5;
+  --gf-border-default: #CCCCCC;
+  --gf-border-on-yellow: rgba(17, 17, 17, 0.16);
+  --gf-shadow-floating: 0 8px 24px rgba(17, 17, 17, 0.12);
+}
+
 * {
   box-sizing: border-box;
 }
@@ -9,30 +30,32 @@ html {
 body {
   margin: 0;
   padding: 0;
-  background-color: #FFD426;
-  color: #0D1F44;
+  background-color: var(--gf-white);
+  color: var(--gf-black);
   font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-tap-highlight-color: transparent;
   touch-action: manipulation;
   overflow-x: hidden;
-  caret-color: #0B5ED7;
+  caret-color: var(--gf-blue);
 }
 
 #root {
   min-height: 100vh;
-  background-color: #FFD426;
+  background-color: var(--gf-white);
 }
 
-.garagefy-yellow-canvas {
-  background: linear-gradient(180deg, #FFE047 0%, #FFD426 42%, #F6C51B 100%);
+/* Flat brand bands & surface helpers */
+.garagefy-brand-band {
+  background-color: var(--gf-yellow);
+  border-bottom: 1px solid var(--gf-border-on-yellow);
 }
 
-.garagefy-card {
-  background: #ffffff;
-  border: 1px solid rgba(13, 31, 68, 0.1);
-  box-shadow: 0 20px 50px -15px rgba(13, 31, 68, 0.16);
+.garagefy-surface-card {
+  background-color: var(--gf-white);
+  border: 1px solid var(--gf-border-subtle);
+  box-shadow: none;
 }
 
 /* Fix Chromium double dropdown chevron on Chakra/native selects */
@@ -50,8 +73,8 @@ select::-ms-expand {
 }
 
 ::selection {
-  background-color: #0B5ED7;
-  color: #ffffff;
+  background-color: var(--gf-blue);
+  color: var(--gf-white);
 }
 
 a {
@@ -59,7 +82,7 @@ a {
 }
 
 :focus-visible {
-  outline: 2px solid #0B5ED7;
+  outline: 2px solid var(--gf-blue);
   outline-offset: 2px;
 }
 
@@ -67,7 +90,7 @@ a {
   font-variant-numeric: tabular-nums;
 }
 
-/* Leaflet map container overrides for crisp light theme */
+/* Leaflet map container overrides — flat crisp frame, restrained popup elevation */
 .garagefy-leaflet-map {
   width: 100%;
   height: 100%;
@@ -77,13 +100,18 @@ a {
 
 .garagefy-leaflet-map .leaflet-popup-content-wrapper {
   border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(13, 31, 68, 0.16);
-  border: 1px solid rgba(13, 31, 68, 0.1);
-  padding: 2px;
+  box-shadow: var(--gf-shadow-floating);
+  border: 1px solid var(--gf-border-subtle);
+  padding: 0;
+  color: var(--gf-black);
 }
 
 .garagefy-leaflet-map .leaflet-popup-content {
-  margin: 12px 14px;
+  margin: 16px;
+}
+
+.garagefy-leaflet-map .leaflet-popup-tip {
+  background: var(--gf-white);
 }
 
 /* Prevent iOS Safari zoom on form inputs */
@@ -107,14 +135,14 @@ a {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgba(13, 31, 68, 0.08);
+  background: var(--gf-surface-subtle);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(11, 94, 215, 0.55);
+  background: rgba(17, 17, 17, 0.28);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(11, 94, 215, 0.8);
+  background: var(--gf-blue);
 }

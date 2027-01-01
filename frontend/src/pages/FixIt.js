@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useMemo } from 'react';
 import {
   Box,
   Container,
@@ -30,6 +30,8 @@ import {
   Checkbox,
   FormErrorMessage,
   Collapse,
+  Wrap,
+  WrapItem,
 } from '@chakra-ui/react';
 import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 import {
@@ -47,6 +49,7 @@ import axios from 'axios';
 import config from '../config';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useGarageBySlug } from '../hooks/useGarages';
+import { VerifiedExplainer } from '../components/VerifiedInfo';
 
 const CAR_BRANDS = [
   'Audi',
@@ -74,23 +77,23 @@ const CAR_BRANDS = [
 ];
 
 const SectionHeading = ({ num, title }) => (
-  <HStack spacing={3} pb={3} borderBottom="1px solid rgba(13, 31, 68, 0.08)">
+  <HStack spacing={3} pb={4} borderBottom="1px solid" borderColor="ink.200">
     <Flex
-      w="28px"
-      h="28px"
+      w="32px"
+      h="32px"
       borderRadius="full"
-      bg="#0B5ED7"
+      bg="brand.600"
       color="white"
       align="center"
       justify="center"
-      fontSize="xs"
+      fontSize="13px"
       fontWeight="800"
       flexShrink={0}
       className="tabular-nums"
     >
       {num}
     </Flex>
-    <Heading as="h2" fontSize="lg" color="#0D1F44">
+    <Heading as="h2" textStyle="h3">
       {title}
     </Heading>
   </HStack>
@@ -102,7 +105,7 @@ const FixIt = () => {
   const referringSlug = searchParams.get('garage') || '';
   const initialBrand = searchParams.get('brand') || '';
   const initialPlate = searchParams.get('plate') || '';
-  const { garage: referringGarage } = useGarageBySlug(referringSlug);
+  const { garage: referringGarage, garages } = useGarageBySlug(referringSlug);
 
   const [showVinHelp, setShowVinHelp] = useState(false);
   const [submittedRefId, setSubmittedRefId] = useState('');
@@ -128,6 +131,16 @@ const FixIt = () => {
   const fileInputRef = useRef(null);
   const requestIdRef = useRef('');
   const toast = useToast();
+
+  const regionCounts = useMemo(() => {
+    const counts = { LU: 0, BE: 0, FR: 0, DE: 0 };
+    garages.forEach((g) => {
+      if (counts[g.country] !== undefined) counts[g.country] += 1;
+    });
+    return counts;
+  }, [garages]);
+
+  const samplePartnerShops = useMemo(() => garages.slice(0, 4), [garages]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -339,87 +352,162 @@ const FixIt = () => {
   };
 
   return (
-    <Box className="garagefy-yellow-canvas" minH="calc(100vh - 64px)" py={{ base: 6, md: 10 }} px={{ base: 3, md: 6 }}>
-      <Container maxW="760px" p={0}>
-        <VStack spacing={6} align="stretch">
-          {/* Focused Form Header */}
-          <VStack spacing={2.5} textAlign="center" px={2}>
-            <HStack
-              spacing={2}
-              bg="rgba(255, 255, 255, 0.9)"
-              border="1px solid rgba(13, 31, 68, 0.10)"
-              borderRadius="full"
-              px={4}
-              py={1}
-              boxShadow="0 4px 12px rgba(13, 31, 68, 0.06)"
-            >
-              <Icon as={FiCheckCircle} color="#0E8A5F" boxSize={3.5} aria-hidden="true" />
-              <Text fontSize="xs" fontWeight="700" color="#0D1F44">
-                {t('fixItBadge')}
-              </Text>
-            </HStack>
+    <Box bg="ink.50" minH="calc(100vh - 64px)">
+      {/* Band 1: Yellow Focused Intake Header */}
+      <Box as="section" bg="sun.400" borderBottom="1px solid" borderColor="border.onYellow">
+        <Container maxW="768px" py={{ base: 8, md: 12 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={4} align="stretch" textAlign="center">
+            <Flex justify="center">
+              <HStack
+                spacing={2}
+                bg="white"
+                border="1px solid"
+                borderColor="border.onYellow"
+                borderRadius="full"
+                px={4}
+                py={2}
+              >
+                <Icon as={FiCheckCircle} color="brand.800" boxSize={4} aria-hidden="true" />
+                <Text fontSize="12px" fontWeight="700" color="ink.900">
+                  {t('fixItBadge')}
+                </Text>
+              </HStack>
+            </Flex>
 
-            <Heading as="h1" fontSize={{ base: '2xl', sm: '3xl', md: '4xl' }} color="#0D1F44">
+            <Heading as="h1" textStyle="h1">
               {t('fixItPageTitle')}
             </Heading>
 
-            <Text fontSize={{ base: 'sm', md: 'md' }} color="rgba(13, 31, 68, 0.84)" maxW="580px">
+            <Text textStyle="lead" color="ink.800" maxW="600px" mx="auto">
               {t('fixItPageSub')}
             </Text>
-          </VStack>
 
+            <VerifiedExplainer variant="compact" onYellow />
+          </VStack>
+        </Container>
+      </Box>
+
+      {/* Band 2: Form Container */}
+      <Container maxW="768px" py={{ base: 8, md: 12 }} px={{ base: 4, md: 6 }}>
+        <VStack spacing={6} align="stretch">
           {referringGarage && (
             <HStack
               bg="white"
-              border="1px solid rgba(13, 31, 68, 0.10)"
-              borderLeft="4px solid #0B5ED7"
+              border="1px solid"
+              borderColor="ink.200"
+              borderLeft="4px solid"
+              borderLeftColor="brand.600"
               borderRadius="xl"
-              px={4}
-              py={3}
+              p={4}
               spacing={3}
-              boxShadow="0 6px 20px rgba(13, 31, 68, 0.08)"
             >
-              <Icon as={FiCheckCircle} color="#0B5ED7" boxSize={5} flexShrink={0} aria-hidden="true" />
-              <Text fontSize="sm" color="#0D1F44" fontWeight="500">
+              <Icon as={FiCheckCircle} color="brand.600" boxSize={5} flexShrink={0} aria-hidden="true" />
+              <Text fontSize="14px" color="ink.900" fontWeight="500">
                 {t('fixItReferringShop').replace('{name}', referringGarage.name)}
               </Text>
             </HStack>
           )}
 
+          {/* Real Partner Network Preview Strip */}
+          {garages.length > 0 && !submittedRefId && (
+            <Box
+              bg="white"
+              border="1px solid"
+              borderColor="ink.200"
+              borderRadius="2xl"
+              p={{ base: 4, md: 6 }}
+            >
+              <VStack align="stretch" spacing={3}>
+                <Flex justify="space-between" align={{ base: 'flex-start', sm: 'center' }} flexWrap="wrap" gap={2}>
+                  <Text fontSize="14px" fontWeight="700" color="ink.900">
+                    {t('fixItNetworkTitle')}
+                  </Text>
+                  <Link
+                    as={RouterLink}
+                    to="/garages"
+                    fontSize="13px"
+                    fontWeight="700"
+                    color="brand.600"
+                    _hover={{ color: 'brand.800', textDecoration: 'underline' }}
+                  >
+                    {t('fixItNetworkBrowseLink').replace('{total}', garages.length)} →
+                  </Link>
+                </Flex>
+
+                <Text fontSize="13px" color="ink.700" className="tabular-nums">
+                  {t('fixItNetworkDesc')
+                    .replace('{total}', garages.length)
+                    .replace('{lu}', regionCounts.LU)
+                    .replace('{be}', regionCounts.BE)
+                    .replace('{fr}', regionCounts.FR)
+                    .replace('{de}', regionCounts.DE)}
+                </Text>
+
+                <Wrap spacing={2}>
+                  {samplePartnerShops.map((shop) => (
+                    <WrapItem key={shop.slug}>
+                      <Link
+                        as={RouterLink}
+                        to={`/garages/${shop.slug}`}
+                        display="inline-flex"
+                        alignItems="center"
+                        px={3}
+                        py={1}
+                        borderRadius="lg"
+                        bg="ink.50"
+                        border="1px solid"
+                        borderColor="ink.200"
+                        fontSize="12px"
+                        fontWeight="600"
+                        color="ink.900"
+                        _hover={{ bg: 'brand.50', borderColor: 'brand.200', color: 'brand.800', textDecoration: 'none' }}
+                      >
+                        {shop.name} · {shop.town}
+                      </Link>
+                    </WrapItem>
+                  ))}
+                </Wrap>
+              </VStack>
+            </Box>
+          )}
+
           {submittedRefId ? (
             <Box
-              className="garagefy-card"
-              p={{ base: 7, md: 12 }}
+              bg="white"
+              border="1px solid"
+              borderColor="ink.200"
+              borderTop="4px solid"
+              borderTopColor="brand.600"
+              p={{ base: 6, md: 12 }}
               borderRadius="2xl"
-              borderTop="4px solid #0E8A5F"
               textAlign="center"
             >
-              <VStack spacing={5}>
-                <Flex p={4} borderRadius="full" bg="#E8F7F0">
-                  <Icon as={FiCheckCircle} boxSize={12} color="#0E8A5F" aria-hidden="true" />
+              <VStack spacing={6}>
+                <Flex p={4} borderRadius="full" bg="brand.50" border="1px solid" borderColor="brand.200">
+                  <Icon as={FiCheckCircle} boxSize={10} color="brand.600" aria-hidden="true" />
                 </Flex>
-                <Heading as="h2" size="lg" color="#0D1F44">
+                <Heading as="h2" textStyle="h2">
                   {t('fixItSuccessTitle')}
                 </Heading>
-                <Text color="#475569" maxW="520px">
+                <Text textStyle="body" color="ink.700" maxW="520px">
                   {t('fixItSuccessDesc')}
                 </Text>
-                <Box bg="#F8FAFC" px={5} py={3} borderRadius="xl" border="1px solid rgba(13, 31, 68, 0.10)">
-                  <Text fontSize="xs" color="#64748B" textTransform="uppercase" fontWeight="700">
+                <Box bg="ink.50" px={6} py={4} borderRadius="xl" border="1px solid" borderColor="ink.200">
+                  <Text fontSize="12px" color="ink.600" textTransform="uppercase" fontWeight="700" mb={1}>
                     {t('fixItSuccessRequestId')}
                   </Text>
-                  <Text fontFamily="mono" fontSize="sm" fontWeight="700" color="#0D1F44">
+                  <Text fontFamily="mono" fontSize="14px" fontWeight="700" color="ink.900">
                     {submittedRefId}
                   </Text>
                 </Box>
-                <Text fontSize="sm" color="#475569" maxW="520px">
+                <Text textStyle="bodySm" color="ink.700" maxW="520px">
                   {t('fixItSuccessNext')}
                 </Text>
-                <Flex gap={3} pt={2} direction={{ base: 'column', sm: 'row' }}>
-                  <Button as={RouterLink} to="/garages" variant="primary" h="48px" px={6}>
+                <Flex gap={4} pt={2} direction={{ base: 'column', sm: 'row' }}>
+                  <Button as={RouterLink} to="/garages" variant="primary" size="md">
                     {t('garageBackToDir')}
                   </Button>
-                  <Button variant="outline" h="48px" px={6} onClick={() => setSubmittedRefId('')}>
+                  <Button type="button" variant="outline" size="md" onClick={() => setSubmittedRefId('')}>
                     {t('fixItSuccessNew')}
                   </Button>
                 </Flex>
@@ -431,10 +519,13 @@ const FixIt = () => {
               onSubmit={handleSubmit}
               noValidate
               position="relative"
-              className="garagefy-card"
-              p={{ base: 5, md: 9 }}
+              bg="white"
+              border="1px solid"
+              borderColor="ink.200"
+              borderTop="4px solid"
+              borderTopColor="brand.600"
+              p={{ base: 6, md: 8 }}
               borderRadius="2xl"
-              borderTop="4px solid #0B5ED7"
             >
               {/* Honeypot */}
               <input
@@ -448,18 +539,16 @@ const FixIt = () => {
                 style={{ position: 'absolute', left: '-9999px', opacity: 0, height: 0, width: 0 }}
               />
 
-              <VStack spacing={7} align="stretch">
+              <VStack spacing={8} align="stretch">
                 {/* 1. Contact Details */}
                 <VStack spacing={4} align="stretch">
                   <SectionHeading num="1" title={t('fixItStep3Label')} />
 
                   <FormControl isRequired>
-                    <FormLabel fontWeight="600" color="#0D1F44">
-                      {t('fixItName')}
-                    </FormLabel>
+                    <FormLabel>{t('fixItName')}</FormLabel>
                     <InputGroup>
                       <InputLeftElement pointerEvents="none" h="48px">
-                        <Icon as={FiUser} color="#64748B" aria-hidden="true" />
+                        <Icon as={FiUser} boxSize={4} color="ink.600" aria-hidden="true" />
                       </InputLeftElement>
                       <Input
                         type="text"
@@ -468,19 +557,16 @@ const FixIt = () => {
                         value={formData.name}
                         onChange={handleChange}
                         placeholder={t('fixItNamePlaceholder')}
-                        h="48px"
                       />
                     </InputGroup>
                   </FormControl>
 
                   <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                     <FormControl isRequired>
-                      <FormLabel fontWeight="600" color="#0D1F44">
-                        {t('fixItEmail')}
-                      </FormLabel>
+                      <FormLabel>{t('fixItEmail')}</FormLabel>
                       <InputGroup>
                         <InputLeftElement pointerEvents="none" h="48px">
-                          <Icon as={FiMail} color="#64748B" aria-hidden="true" />
+                          <Icon as={FiMail} boxSize={4} color="ink.600" aria-hidden="true" />
                         </InputLeftElement>
                         <Input
                           type="email"
@@ -489,18 +575,15 @@ const FixIt = () => {
                           value={formData.email}
                           onChange={handleChange}
                           placeholder={t('fixItEmailPlaceholder')}
-                          h="48px"
                         />
                       </InputGroup>
                     </FormControl>
 
                     <FormControl>
-                      <FormLabel fontWeight="600" color="#0D1F44">
-                        {t('fixItPhone')}
-                      </FormLabel>
+                      <FormLabel>{t('fixItPhone')}</FormLabel>
                       <InputGroup>
                         <InputLeftElement pointerEvents="none" h="48px">
-                          <Icon as={FiPhone} color="#64748B" aria-hidden="true" />
+                          <Icon as={FiPhone} boxSize={4} color="ink.600" aria-hidden="true" />
                         </InputLeftElement>
                         <Input
                           type="tel"
@@ -509,15 +592,14 @@ const FixIt = () => {
                           value={formData.phone}
                           onChange={handleChange}
                           placeholder={t('fixItPhonePlaceholder')}
-                          h="48px"
                         />
                       </InputGroup>
                     </FormControl>
                   </SimpleGrid>
 
-                  <HStack p={3.5} bg="#EBF3FF" borderRadius="xl" border="1px solid #C5DCFF" spacing={3}>
-                    <Icon as={FiShield} color="#0B5ED7" boxSize={5} flexShrink={0} aria-hidden="true" />
-                    <Text fontSize="sm" color="#0D1F44" fontWeight="500">
+                  <HStack p={4} bg="brand.50" borderRadius="xl" border="1px solid" borderColor="brand.200" spacing={3}>
+                    <Icon as={FiShield} color="brand.800" boxSize={5} flexShrink={0} aria-hidden="true" />
+                    <Text fontSize="14px" color="ink.900" fontWeight="500">
                       {t('fixItSecurityNote')}
                     </Text>
                   </HStack>
@@ -528,15 +610,12 @@ const FixIt = () => {
                   <SectionHeading num="2" title={t('fixItStep2Label')} />
 
                   <FormControl isRequired>
-                    <FormLabel fontWeight="600" color="#0D1F44">
-                      {t('fixItCarBrand')}
-                    </FormLabel>
+                    <FormLabel>{t('fixItCarBrand')}</FormLabel>
                     <Select
                       name="carBrand"
                       value={formData.carBrand}
                       onChange={handleChange}
                       placeholder={t('fixItCarBrandPlaceholder')}
-                      h="48px"
                     >
                       {CAR_BRANDS.map((brand) => (
                         <option key={brand} value={brand}>
@@ -548,29 +627,28 @@ const FixIt = () => {
 
                   <SimpleGrid columns={{ base: 1, md: 2 }} spacing={4}>
                     <FormControl isRequired>
-                      <FormLabel fontWeight="600" color="#0D1F44">
-                        {t('fixItPlateNumber')}
-                      </FormLabel>
+                      <FormLabel>{t('fixItPlateNumber')}</FormLabel>
                       <Flex
                         h="48px"
                         bg="white"
-                        border="1.5px solid #CBD5E1"
+                        border="1.5px solid"
+                        borderColor="ink.300"
                         borderRadius="xl"
                         overflow="hidden"
                         align="center"
                         _focusWithin={{
-                          borderColor: '#0B5ED7',
-                          boxShadow: '0 0 0 3px rgba(11, 94, 215, 0.18)',
+                          borderColor: 'brand.600',
+                          boxShadow: '0 0 0 3px rgba(11, 94, 215, 0.20)',
                         }}
                       >
                         <Flex
                           h="100%"
-                          px={3.5}
-                          bg="#0B5ED7"
+                          px={4}
+                          bg="brand.600"
                           color="white"
                           align="center"
                           justify="center"
-                          fontSize="xs"
+                          fontSize="12px"
                           fontWeight="800"
                           flexShrink={0}
                           aria-hidden="true"
@@ -596,19 +674,18 @@ const FixIt = () => {
                     </FormControl>
 
                     <FormControl isRequired isInvalid={Boolean(formData.vin && !validateVIN(formData.vin))}>
-                      <Flex justify="space-between" align="center">
-                        <FormLabel fontWeight="600" color="#0D1F44" mb={2}>
-                          {t('fixItVin')}
-                        </FormLabel>
+                      <Flex justify="space-between" align="center" mb={2}>
+                        <FormLabel mb={0}>{t('fixItVin')}</FormLabel>
                         <Text
-                          fontSize="xs"
+                          fontSize="12px"
                           fontWeight="700"
-                          color={validateVIN(formData.vin) ? '#0E8A5F' : '#64748B'}
-                          bg={validateVIN(formData.vin) ? '#E8F7F0' : '#F1F5F9'}
+                          color={validateVIN(formData.vin) ? 'brand.800' : 'ink.600'}
+                          bg={validateVIN(formData.vin) ? 'brand.50' : 'ink.50'}
+                          border="1px solid"
+                          borderColor={validateVIN(formData.vin) ? 'brand.200' : 'ink.200'}
                           px={2}
                           py={0.5}
                           borderRadius="full"
-                          mb={2}
                           className="tabular-nums"
                         >
                           {formData.vin.length}/17
@@ -621,7 +698,6 @@ const FixIt = () => {
                         onChange={handleChange}
                         placeholder={t('fixItVinPlaceholder')}
                         maxLength={17}
-                        h="48px"
                         fontFamily="mono"
                         textTransform="uppercase"
                       />
@@ -634,15 +710,16 @@ const FixIt = () => {
                       type="button"
                       size="xs"
                       variant="ghost"
-                      color="#0B5ED7"
-                      leftIcon={<Icon as={FiHelpCircle} aria-hidden="true" />}
+                      color="brand.600"
+                      px={2}
+                      leftIcon={<Icon as={FiHelpCircle} boxSize={4} aria-hidden="true" />}
                       onClick={() => setShowVinHelp((v) => !v)}
                     >
                       {t('fixItVinHelpTitle')}
                     </Button>
                     <Collapse in={showVinHelp} animateOpacity>
-                      <Box mt={2} p={3.5} bg="#EBF3FF" borderRadius="xl" border="1px solid #C5DCFF">
-                        <Text fontSize="xs" color="#0D1F44">
+                      <Box mt={2} p={4} bg="brand.50" borderRadius="xl" border="1px solid" borderColor="brand.200">
+                        <Text fontSize="13px" color="ink.900" lineHeight="1.5">
                           {t('fixItVinHelpDesc')}
                         </Text>
                       </Box>
@@ -655,10 +732,8 @@ const FixIt = () => {
                   <SectionHeading num="3" title={t('fixItStep1Label')} />
 
                   <FormControl isRequired>
-                    <FormLabel fontWeight="600" color="#0D1F44">
-                      {t('fixItPhotos')}
-                    </FormLabel>
-                    <Text fontSize="sm" color="#475569" mb={3}>
+                    <FormLabel>{t('fixItPhotos')}</FormLabel>
+                    <Text textStyle="bodySm" color="ink.700" mb={4}>
                       {t('fixItPhotosDesc')}
                     </Text>
 
@@ -679,27 +754,28 @@ const FixIt = () => {
                       h="auto"
                       py={6}
                       px={4}
-                      bg={formData.images.length > 0 ? '#EBF3FF' : '#F8FAFC'}
+                      bg={formData.images.length > 0 ? 'brand.50' : 'ink.50'}
                       border="2px dashed"
-                      borderColor={formData.images.length > 0 ? '#0B5ED7' : '#CBD5E1'}
+                      borderColor={formData.images.length > 0 ? 'brand.600' : 'ink.300'}
                       borderRadius="xl"
-                      _hover={{ bg: '#EBF3FF', borderColor: '#0B5ED7' }}
+                      _hover={{ bg: 'brand.50', borderColor: 'brand.600' }}
                       isDisabled={formData.images.length >= 5}
                     >
                       <VStack spacing={2}>
                         <Flex
-                          w="42px"
-                          h="42px"
+                          w="40px"
+                          h="40px"
                           borderRadius="xl"
                           bg="white"
-                          border="1px solid rgba(11, 94, 215, 0.2)"
+                          border="1px solid"
+                          borderColor="brand.200"
                           align="center"
                           justify="center"
-                          color="#0B5ED7"
+                          color="brand.600"
                         >
                           <Icon as={FiUpload} boxSize={5} aria-hidden="true" />
                         </Flex>
-                        <Text fontWeight="600" color="#0D1F44" fontSize="sm">
+                        <Text fontWeight="600" color="ink.900" fontSize="14px">
                           {formData.images.length === 0
                             ? t('fixItUploadTap')
                             : t('fixItChooseMoreImages').replace('{count}', formData.images.length)}
@@ -708,20 +784,21 @@ const FixIt = () => {
                     </Button>
 
                     {previewImages.length > 0 && (
-                      <SimpleGrid columns={{ base: 2, sm: 3, md: 5 }} spacing={3} mt={4}>
+                      <SimpleGrid columns={{ base: 2, sm: 3, md: 5 }} spacing={4} mt={4}>
                         {previewImages.map((src, index) => (
                           <Box
                             key={index}
                             position="relative"
                             borderRadius="xl"
                             overflow="hidden"
-                            border="1px solid rgba(13, 31, 68, 0.12)"
+                            border="1px solid"
+                            borderColor="ink.200"
                           >
                             <Image
                               src={src}
                               alt={t('fixItPreviewAlt').replace('{index}', index + 1)}
                               w="100%"
-                              h="92px"
+                              h="96px"
                               objectFit="cover"
                               cursor="pointer"
                               onClick={() => {
@@ -733,22 +810,21 @@ const FixIt = () => {
                               type="button"
                               aria-label="Remove photo"
                               position="absolute"
-                              top={1.5}
-                              right={1.5}
-                              size="xs"
-                              minW="26px"
-                              h="26px"
+                              top={2}
+                              right={2}
+                              minW="32px"
+                              h="32px"
                               p={0}
                               borderRadius="full"
-                              bg="rgba(13, 31, 68, 0.85)"
+                              bg="ink.900"
                               color="white"
-                              _hover={{ bg: '#DC2626' }}
+                              _hover={{ bg: 'brand.600' }}
                               onClick={(e) => {
                                 e.stopPropagation();
                                 removeImage(index);
                               }}
                             >
-                              <Icon as={FiX} boxSize={3.5} />
+                              <Icon as={FiX} boxSize={4} />
                             </Button>
                           </Box>
                         ))}
@@ -757,9 +833,7 @@ const FixIt = () => {
                   </FormControl>
 
                   <FormControl>
-                    <FormLabel fontWeight="600" color="#0D1F44">
-                      {t('fixItNotes')}
-                    </FormLabel>
+                    <FormLabel>{t('fixItNotes')}</FormLabel>
                     <Textarea
                       name="notes"
                       value={formData.notes}
@@ -769,8 +843,8 @@ const FixIt = () => {
                     />
                   </FormControl>
 
-                  <FormControl isRequired pt={1}>
-                    <Box p={4} bg="#F8FAFC" borderRadius="xl" border="1.5px solid #CBD5E1">
+                  <FormControl isRequired pt={2}>
+                    <Box p={4} bg="ink.50" borderRadius="xl" border="1.5px solid" borderColor="ink.300">
                       <Flex align="flex-start" gap={3}>
                         <Checkbox
                           id="consent-checkbox"
@@ -778,18 +852,18 @@ const FixIt = () => {
                           isChecked={formData.consent}
                           onChange={(e) => setFormData((prev) => ({ ...prev, consent: e.target.checked }))}
                           size="lg"
-                          colorScheme="brand"
                           mt={0.5}
                         />
-                        <Text as="label" htmlFor="consent-checkbox" cursor="pointer" fontSize="sm" color="#0D1F44">
-                          <Text as="span" color="#DC2626" fontWeight="700" mr={1}>
+                        <Text as="label" htmlFor="consent-checkbox" cursor="pointer" fontSize="14px" color="ink.900" lineHeight="1.55">
+                          <Text as="span" color="brand.800" fontWeight="800" mr={1}>
                             *
                           </Text>
                           {t('fixItConsentRequired')}: {t('fixItConsent')}{' '}
                           <Link
                             as={RouterLink}
                             to="/privacy"
-                            color="#0B5ED7"
+                            color="brand.600"
+                            fontWeight="600"
                             textDecoration="underline"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -799,7 +873,8 @@ const FixIt = () => {
                           <Link
                             as={RouterLink}
                             to="/terms"
-                            color="#0B5ED7"
+                            color="brand.600"
+                            fontWeight="600"
                             textDecoration="underline"
                             onClick={(e) => e.stopPropagation()}
                           >
@@ -814,12 +889,10 @@ const FixIt = () => {
                     type="submit"
                     variant="primary"
                     size="lg"
-                    h="54px"
                     w="100%"
-                    fontSize="md"
                     isLoading={isSubmitting}
                     loadingText={t('fixItSubmittingWait')}
-                    rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
+                    rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
                   >
                     {t('fixItSubmit')}
                   </Button>
@@ -832,9 +905,11 @@ const FixIt = () => {
 
       {/* Image Preview Modal */}
       <Modal isOpen={isOpen} onClose={onClose} size="xl" isCentered>
-        <ModalOverlay bg="rgba(13, 31, 68, 0.5)" backdropFilter="blur(4px)" />
-        <ModalContent bg="white" color="#0D1F44" borderRadius="2xl" border="1px solid rgba(13, 31, 68, 0.12)">
-          <ModalHeader>{t('fixItPhotos')}</ModalHeader>
+        <ModalOverlay bg="rgba(17, 17, 17, 0.55)" />
+        <ModalContent bg="white" color="ink.900" borderRadius="2xl" border="1px solid" borderColor="ink.200" boxShadow="floating">
+          <ModalHeader fontSize="18px" fontWeight="700">
+            {t('fixItPhotos')}
+          </ModalHeader>
           <ModalCloseButton />
           <ModalBody p={4} display="flex" justifyContent="center">
             <Image src={selectedImage} alt={t('fixItFullPreviewAlt')} maxH="70vh" objectFit="contain" borderRadius="xl" />

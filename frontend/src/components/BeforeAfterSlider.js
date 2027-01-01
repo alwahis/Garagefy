@@ -47,9 +47,9 @@ const BeforeAfterSlider = () => {
         aspectRatio="16 / 9"
         borderRadius="xl"
         overflow="hidden"
-        border="1px solid rgba(13, 31, 68, 0.12)"
-        boxShadow="0 10px 30px -10px rgba(13, 31, 68, 0.16)"
-        bg="#0D1F44"
+        border="1px solid"
+        borderColor="ink.200"
+        bg="ink.900"
         userSelect="none"
         touchAction="none"
         cursor="ew-resize"
@@ -90,17 +90,17 @@ const BeforeAfterSlider = () => {
           />
         </Box>
 
-        {/* Labels */}
+        {/* On-brand Labels: Black for Before, Brand Blue for After */}
         <Box
           position="absolute"
-          top={3}
-          left={3}
+          top={4}
+          left={4}
           px={3}
           py={1}
           borderRadius="lg"
-          bg="rgba(13, 31, 68, 0.88)"
+          bg="ink.900"
           color="white"
-          fontSize="xs"
+          fontSize="12px"
           fontWeight="700"
           letterSpacing="0.02em"
           pointerEvents="none"
@@ -110,14 +110,14 @@ const BeforeAfterSlider = () => {
 
         <Box
           position="absolute"
-          top={3}
-          right={3}
+          top={4}
+          right={4}
           px={3}
           py={1}
           borderRadius="lg"
-          bg="rgba(14, 138, 95, 0.94)"
+          bg="brand.600"
           color="white"
-          fontSize="xs"
+          fontSize="12px"
           fontWeight="700"
           letterSpacing="0.02em"
           pointerEvents="none"
@@ -125,7 +125,7 @@ const BeforeAfterSlider = () => {
           {t('sliderAfter')}
         </Box>
 
-        {/* Divider Line & Tactile Handle */}
+        {/* Divider Line & Crisp Tactile Handle */}
         <Box
           position="absolute"
           top="0"
@@ -134,7 +134,6 @@ const BeforeAfterSlider = () => {
           transform="translateX(-50%)"
           w="2px"
           bg="white"
-          boxShadow="0 0 12px rgba(13, 31, 68, 0.45)"
           pointerEvents="none"
         >
           <Flex
@@ -142,17 +141,18 @@ const BeforeAfterSlider = () => {
             top="50%"
             left="50%"
             transform="translate(-50%, -50%)"
-            w="42px"
-            h="42px"
+            w="40px"
+            h="40px"
             borderRadius="full"
-            bg="white"
-            color="#0D1F44"
+            bg="sun.400"
+            color="ink.900"
             align="center"
             justify="center"
-            border="2px solid #0B5ED7"
-            boxShadow="0 6px 18px rgba(13, 31, 68, 0.28)"
+            border="2px solid"
+            borderColor="ink.900"
+            boxShadow="floating"
           >
-            <Icon as={FiMove} boxSize={4} color="#0B5ED7" aria-hidden="true" />
+            <Icon as={FiMove} boxSize={4} color="ink.900" aria-hidden="true" />
           </Flex>
         </Box>
 
@@ -176,11 +176,11 @@ const BeforeAfterSlider = () => {
         />
       </Box>
 
-      <Flex justify="space-between" align="center" mt={3} px={1} gap={3}>
-        <Text fontSize="sm" color="#475569" fontWeight="500">
+      <Flex justify="space-between" align="center" mt={4} gap={4}>
+        <Text textStyle="bodySm" color="ink.700" fontWeight="500">
           {t('sliderCaption')}
         </Text>
-        <Text fontSize="sm" fontWeight="800" color="#0B5ED7" className="tabular-nums" flexShrink={0}>
+        <Text fontSize="14px" fontWeight="800" color="brand.600" className="tabular-nums" flexShrink={0}>
           {position}%
         </Text>
       </Flex>

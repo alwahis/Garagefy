@@ -28,7 +28,7 @@ export function AppContent() {
       <ScrollToTop />
       <ChakraProvider theme={theme}>
         <LanguageProvider>
-          <Flex direction="column" minH="100vh" bg="#F8FAFC">
+          <Flex direction="column" minH="100vh" bg="surface.canvas">
             <Navbar />
             <Box flex="1">
               <Routes>

@@ -5,12 +5,13 @@ import 'leaflet/dist/leaflet.css';
 import { useLanguage } from '../i18n/LanguageContext';
 
 function createPinIcon(L, isActive) {
-  const fill = isActive ? '#1B4FD8' : '#0F213D';
-  const size = isActive ? 30 : 24;
+  const fill = isActive ? '#0B5ED7' : '#111111';
+  const dot = isActive ? '#FFD426' : '#FFFFFF';
+  const size = isActive ? 32 : 24;
   return L.divIcon({
     className: 'garagefy-map-pin',
-    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${fill};border:2.5px solid #ffffff;box-shadow:0 3px 10px rgba(15,33,61,0.32);display:flex;align-items:center;justify-content:center;">
-      <div style="width:7px;height:7px;border-radius:9999px;background:#ffffff;"></div>
+    html: `<div style="width:${size}px;height:${size}px;border-radius:9999px;background:${fill};border:2px solid #FFFFFF;box-shadow:0 2px 6px rgba(17,17,17,0.28);display:flex;align-items:center;justify-content:center;">
+      <div style="width:8px;height:8px;border-radius:9999px;background:${dot};"></div>
     </div>`,
     iconSize: [size, size],
     iconAnchor: [size / 2, size / 2],
@@ -29,7 +30,7 @@ function escapeHtml(str = '') {
 const GarageMap = ({
   garages = [],
   focusedSlug = null,
-  height = { base: '300px', md: '420px' },
+  height = { base: '320px', md: '400px' },
   singleZoom = 13,
 }) => {
   const mapElRef = useRef(null);
@@ -98,18 +99,18 @@ const GarageMap = ({
 
       const container = document.createElement('div');
       container.innerHTML = `
-        <div style="min-width:190px;font-family:'DM Sans',sans-serif;">
-          <div style="font-size:11px;font-weight:700;color:#0E8A5F;text-transform:uppercase;letter-spacing:0.03em;margin-bottom:3px;">
+        <div style="min-width:200px;font-family:'DM Sans',sans-serif;">
+          <div style="font-size:12px;font-weight:700;color:#012EAF;margin-bottom:4px;">
             ${escapeHtml(g.country)} · ${escapeHtml(g.town)}
           </div>
-          <div style="font-size:14px;font-weight:700;color:#0F213D;margin-bottom:4px;line-height:1.25;">
+          <div style="font-size:15px;font-weight:700;color:#111111;margin-bottom:4px;line-height:1.3;">
             ${escapeHtml(g.name)}
           </div>
-          <div style="font-size:12px;color:#42526B;margin-bottom:10px;line-height:1.35;">
+          <div style="font-size:13px;color:#3D3D3D;margin-bottom:16px;line-height:1.45;">
             ${escapeHtml(g.address)}
           </div>
           <button type="button" data-garage-slug="${escapeHtml(g.slug)}"
-            style="width:100%;padding:7px 10px;border-radius:6px;border:none;background:#1B4FD8;color:#ffffff;font-size:12px;font-weight:600;cursor:pointer;">
+            style="width:100%;height:40px;padding:0 16px;border-radius:12px;border:none;background:#0B5ED7;color:#FFFFFF;font-size:13px;font-weight:700;cursor:pointer;">
             ${escapeHtml(t('garagesViewProfile'))}
           </button>
         </div>
@@ -143,9 +144,9 @@ const GarageMap = ({
       h={height}
       borderRadius="xl"
       overflow="hidden"
-      border="1px solid #E2E7EE"
-      boxShadow="0 4px 16px rgba(15, 33, 61, 0.06)"
-      bg="#EFF2F6"
+      border="1px solid"
+      borderColor="ink.200"
+      bg="ink.50"
       position="relative"
     >
       <div

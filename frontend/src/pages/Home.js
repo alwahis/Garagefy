@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Box,
   Container,
@@ -10,14 +10,30 @@ import {
   SimpleGrid,
   HStack,
   Flex,
+  Wrap,
+  WrapItem,
+  Badge,
 } from '@chakra-ui/react';
 import { Link as RouterLink } from 'react-router-dom';
 import { FiCamera, FiSend, FiCheckCircle, FiArrowRight } from 'react-icons/fi';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useGarages } from '../hooks/useGarages';
 import BeforeAfterSlider from '../components/BeforeAfterSlider';
+import GarageCard from '../components/GarageCard';
+import { VerifiedExplainer } from '../components/VerifiedInfo';
+
+const REGION_TABS = [
+  { code: 'ALL', key: 'countryAll' },
+  { code: 'LU', key: 'countryLU' },
+  { code: 'BE', key: 'countryBE' },
+  { code: 'FR', key: 'countryFR' },
+  { code: 'DE', key: 'countryDE' },
+];
 
 const Home = () => {
   const { t } = useLanguage();
+  const { garages } = useGarages();
+  const [selectedRegion, setSelectedRegion] = useState('ALL');
 
   const steps = [
     {
@@ -40,61 +56,70 @@ const Home = () => {
     },
   ];
 
+  const regionCounts = useMemo(() => {
+    const counts = { ALL: garages.length, LU: 0, BE: 0, FR: 0, DE: 0 };
+    garages.forEach((g) => {
+      if (counts[g.country] !== undefined) counts[g.country] += 1;
+    });
+    return counts;
+  }, [garages]);
+
+  // Show 6 real partner workshops directly on Home; when "ALL" is selected,
+  // display a balanced mix across LU, BE, FR, and DE from real directory data.
+  const featuredGarages = useMemo(() => {
+    if (selectedRegion !== 'ALL') {
+      return garages.filter((g) => g.country === selectedRegion).slice(0, 6);
+    }
+    const lu = garages.filter((g) => g.country === 'LU').slice(0, 3);
+    const be = garages.filter((g) => g.country === 'BE').slice(0, 1);
+    const fr = garages.filter((g) => g.country === 'FR').slice(0, 1);
+    const de = garages.filter((g) => g.country === 'DE').slice(0, 1);
+    const mixed = [...lu, ...be, ...fr, ...de];
+    return mixed.length > 0 ? mixed : garages.slice(0, 6);
+  }, [garages, selectedRegion]);
+
   return (
-    <Box className="garagefy-yellow-canvas" minH="calc(100vh - 64px)">
-      <Container maxW="920px" py={{ base: 10, md: 16 }} px={{ base: 4, md: 6 }}>
-        <VStack spacing={{ base: 9, md: 12 }} align="center">
-          {/* Focused Hero Section */}
-          <VStack spacing={5} textAlign="center" w="100%">
+    <Box bg="white">
+      {/* Band 1: Signature Garagefy Yellow Hero */}
+      <Box as="section" bg="sun.400" borderBottom="1px solid" borderColor="border.onYellow">
+        <Container maxW="960px" py={{ base: 12, md: 16 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={6} textAlign="center" align="center">
             <HStack
               spacing={2}
-              bg="rgba(255, 255, 255, 0.9)"
-              backdropFilter="blur(8px)"
-              border="1px solid rgba(13, 31, 68, 0.10)"
+              bg="white"
+              border="1px solid"
+              borderColor="border.onYellow"
               borderRadius="full"
               px={4}
-              py={1.5}
-              boxShadow="0 4px 14px rgba(13, 31, 68, 0.06)"
+              py={2}
             >
-              <Icon as={FiCheckCircle} color="#0E8A5F" boxSize={4} flexShrink={0} aria-hidden="true" />
-              <Text fontSize="xs" fontWeight="700" color="#0D1F44">
+              <Icon as={FiCheckCircle} color="brand.800" boxSize={4} flexShrink={0} aria-hidden="true" />
+              <Text fontSize="12px" fontWeight="700" color="ink.900" lineHeight="1.3">
                 {t('heroBadge')}
               </Text>
             </HStack>
 
-            <Heading
-              as="h1"
-              fontSize={{ base: '3xl', sm: '4xl', md: '5xl' }}
-              fontWeight="800"
-              lineHeight="1.1"
-              letterSpacing="-0.03em"
-              color="#0D1F44"
-              maxW="780px"
-            >
+            <Heading as="h1" textStyle="display" maxW="768px">
               {t('homeTitle')}
             </Heading>
 
             <Text
-              fontSize={{ base: 'lg', sm: 'xl', md: '2xl' }}
+              fontSize={{ base: '18px', md: '22px' }}
               fontWeight="700"
-              color="#0B5ED7"
-              maxW="700px"
+              color="brand.800"
+              lineHeight="1.35"
+              maxW="680px"
             >
               {t('homeSubtitle')}
             </Text>
 
-            <Text
-              fontSize={{ base: 'md', md: 'lg' }}
-              color="rgba(13, 31, 68, 0.84)"
-              maxW="620px"
-              lineHeight="1.65"
-            >
+            <Text textStyle="lead" color="ink.800" maxW="640px">
               {t('homeHeroDesc')}
             </Text>
 
             <Flex
               direction={{ base: 'column', sm: 'row' }}
-              gap={3.5}
+              gap={4}
               pt={2}
               w={{ base: '100%', sm: 'auto' }}
               justify="center"
@@ -103,113 +128,216 @@ const Home = () => {
                 as={RouterLink}
                 to="/fix-it"
                 variant="primary"
-                h={{ base: '54px', md: '58px' }}
-                px={{ base: 7, md: 10 }}
-                fontSize={{ base: 'md', md: 'lg' }}
-                rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
+                size="lg"
+                rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
               >
                 {t('homeCtaButton')}
               </Button>
               <Button
                 as={RouterLink}
                 to="/garages"
-                variant="outline"
-                h={{ base: '54px', md: '58px' }}
-                px={6}
-                fontSize="md"
+                variant="outlineOnYellow"
+                size="lg"
               >
                 {t('homeSecondaryCta')}
               </Button>
             </Flex>
 
-            <HStack spacing={{ base: 3, md: 6 }} flexWrap="wrap" justify="center" pt={1}>
+            <HStack spacing={{ base: 4, md: 6 }} flexWrap="wrap" justify="center" pt={2}>
               {[t('homeTrustFree'), t('homeTrustFast'), t('homeTrustNoObligation')].map((item) => (
-                <HStack key={item} spacing={1.5}>
-                  <Icon as={FiCheckCircle} color="#0E8A5F" boxSize={4} aria-hidden="true" />
-                  <Text fontSize="sm" fontWeight="600" color="#0D1F44">
+                <HStack key={item} spacing={2}>
+                  <Icon as={FiCheckCircle} color="brand.800" boxSize={4} flexShrink={0} aria-hidden="true" />
+                  <Text fontSize="14px" fontWeight="700" color="ink.900">
                     {item}
                   </Text>
                 </HStack>
               ))}
             </HStack>
           </VStack>
+        </Container>
+      </Box>
 
-          {/* Single Elevated White "How It Works" Card */}
-          <Box
-            w="100%"
-            className="garagefy-card"
-            borderRadius="2xl"
-            borderTop="4px solid #0B5ED7"
-            p={{ base: 6, md: 10 }}
-          >
-            <VStack spacing={2} textAlign="center" mb={8}>
-              <Heading as="h2" fontSize={{ base: '2xl', md: '3xl' }} color="#0D1F44">
+      {/* Band 2: Real Independent Body Shops Showcase (White Surface) */}
+      <Box as="section" bg="white" borderBottom="1px solid" borderColor="ink.200">
+        <Container maxW="1120px" py={{ base: 12, md: 16 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={8} align="stretch">
+            <Flex
+              direction={{ base: 'column', md: 'row' }}
+              justify="space-between"
+              align={{ base: 'flex-start', md: 'flex-end' }}
+              gap={4}
+            >
+              <VStack align="flex-start" spacing={2}>
+                <Heading as="h2" textStyle="h2">
+                  {t('homeFeaturedTitle')}
+                </Heading>
+                <Text textStyle="body" color="ink.700" maxW="640px">
+                  {t('homeFeaturedHint')}
+                </Text>
+              </VStack>
+
+              <Button
+                as={RouterLink}
+                to="/garages"
+                variant="outline"
+                size="sm"
+                flexShrink={0}
+                rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
+              >
+                {t('homeViewAllGarages').replace('{count}', garages.length)}
+              </Button>
+            </Flex>
+
+            {/* Plain-language Verified Explanation right next to verified listings */}
+            <VerifiedExplainer variant="compact" />
+
+            {/* Region Filter Pills */}
+            <Wrap spacing={2}>
+              {REGION_TABS.map((tab) => {
+                const active = selectedRegion === tab.code;
+                return (
+                  <WrapItem key={tab.code}>
+                    <Button
+                      type="button"
+                      size="sm"
+                      borderRadius="full"
+                      onClick={() => setSelectedRegion(tab.code)}
+                      bg={active ? 'brand.600' : 'white'}
+                      color={active ? 'white' : 'ink.900'}
+                      border="1.5px solid"
+                      borderColor={active ? 'brand.600' : 'ink.300'}
+                      _hover={{
+                        bg: active ? 'brand.700' : 'ink.50',
+                        borderColor: active ? 'brand.700' : 'brand.600',
+                      }}
+                      rightIcon={
+                        <Badge
+                          borderRadius="full"
+                          bg={active ? 'rgba(255,255,255,0.22)' : 'sun.100'}
+                          color={active ? 'white' : 'ink.900'}
+                          px={2}
+                          fontSize="12px"
+                          fontWeight="700"
+                          className="tabular-nums"
+                        >
+                          {regionCounts[tab.code]}
+                        </Badge>
+                      }
+                    >
+                      {t(tab.key)}
+                    </Button>
+                  </WrapItem>
+                );
+              })}
+            </Wrap>
+
+            {/* Real Garages Grid */}
+            <SimpleGrid columns={{ base: 1, md: 2, lg: 3 }} spacing={6}>
+              {featuredGarages.map((garage) => (
+                <GarageCard key={garage.slug} garage={garage} />
+              ))}
+            </SimpleGrid>
+
+            <Flex justify="center" pt={2}>
+              <Button
+                as={RouterLink}
+                to="/garages"
+                variant="outline"
+                size="md"
+                rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
+              >
+                {t('homeViewAllGarages').replace('{count}', garages.length)}
+              </Button>
+            </Flex>
+          </VStack>
+        </Container>
+      </Box>
+
+      {/* Band 3: How It Works (Subtle Tonal Surface) */}
+      <Box as="section" bg="ink.50" borderBottom="1px solid" borderColor="ink.200">
+        <Container maxW="1120px" py={{ base: 12, md: 16 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={8} align="stretch">
+            <VStack spacing={2} textAlign="center">
+              <Heading as="h2" textStyle="h2">
                 {t('homeHowItWorks')}
               </Heading>
-              <Text fontSize="md" color="#475569" maxW="540px">
+              <Text textStyle="body" color="ink.700" maxW="560px">
                 {t('homeHowItWorksSub')}
               </Text>
             </VStack>
 
-            <SimpleGrid columns={{ base: 1, md: 3 }} spacing={{ base: 6, md: 8 }}>
+            <SimpleGrid columns={{ base: 1, md: 3 }} spacing={6}>
               {steps.map((step) => (
-                <VStack key={step.badge} spacing={3.5} textAlign="center" px={2}>
-                  <Flex
-                    w="56px"
-                    h="56px"
-                    borderRadius="xl"
-                    bg="#FFF6CC"
-                    border="1px solid #F2D25C"
-                    align="center"
-                    justify="center"
-                    color="#0B5ED7"
-                  >
-                    <Icon as={step.icon} boxSize={6} aria-hidden="true" />
-                  </Flex>
+                <VStack
+                  key={step.badge}
+                  align="flex-start"
+                  spacing={4}
+                  bg="white"
+                  border="1px solid"
+                  borderColor="ink.200"
+                  borderRadius="2xl"
+                  p={{ base: 6, md: 8 }}
+                >
+                  <HStack justify="space-between" w="100%">
+                    <Flex
+                      w="48px"
+                      h="48px"
+                      borderRadius="xl"
+                      bg="sun.100"
+                      border="1px solid"
+                      borderColor="sun.200"
+                      align="center"
+                      justify="center"
+                      color="brand.800"
+                    >
+                      <Icon as={step.icon} boxSize={6} aria-hidden="true" />
+                    </Flex>
+                    <Text
+                      fontSize="12px"
+                      fontWeight="800"
+                      color="brand.800"
+                      bg="brand.50"
+                      border="1px solid"
+                      borderColor="brand.200"
+                      px={3}
+                      py={1}
+                      borderRadius="full"
+                      className="tabular-nums"
+                    >
+                      {step.badge}
+                    </Text>
+                  </HStack>
 
-                  <Text
-                    fontSize="xs"
-                    fontWeight="800"
-                    color="#0B5ED7"
-                    bg="#EBF3FF"
-                    px={3}
-                    py={0.5}
-                    borderRadius="full"
-                    className="tabular-nums"
-                  >
-                    {step.badge}
-                  </Text>
-
-                  <Text fontSize="lg" fontWeight="700" color="#0D1F44" lineHeight="1.3">
+                  <Heading as="h3" textStyle="h3">
                     {step.title}
-                  </Text>
+                  </Heading>
 
-                  <Text fontSize="sm" color="#475569" lineHeight="1.6">
+                  <Text textStyle="bodySm" color="ink.700">
                     {step.desc}
                   </Text>
                 </VStack>
               ))}
             </SimpleGrid>
-          </Box>
+          </VStack>
+        </Container>
+      </Box>
 
-          {/* Interactive Before / After Craftsmanship Card */}
-          <Box
-            w="100%"
-            className="garagefy-card"
-            borderRadius="2xl"
-            borderTop="4px solid #0B5ED7"
-            p={{ base: 5, md: 8 }}
-          >
-            <Heading as="h2" fontSize={{ base: 'xl', md: '2xl' }} color="#0D1F44" mb={5} textAlign="center">
+      {/* Band 4: Before / After Craftsmanship Showcase (White Surface) */}
+      <Box as="section" bg="white" borderBottom="1px solid" borderColor="ink.200">
+        <Container maxW="800px" py={{ base: 12, md: 16 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={6} align="stretch">
+            <Heading as="h2" textStyle="h2" textAlign="center">
               {t('sliderTitle')}
             </Heading>
-            <Box maxW="680px" mx="auto">
-              <BeforeAfterSlider />
-            </Box>
-          </Box>
+            <BeforeAfterSlider />
+          </VStack>
+        </Container>
+      </Box>
 
-          {/* Compact Trust Strip & Bottom CTA */}
-          <VStack spacing={5} w="100%" pt={1}>
+      {/* Band 5: Closing Yellow Brand CTA Band */}
+      <Box as="section" bg="sun.400">
+        <Container maxW="960px" py={{ base: 12, md: 16 }} px={{ base: 4, md: 6 }}>
+          <VStack spacing={6} align="center" textAlign="center">
             <Flex
               direction={{ base: 'column', sm: 'row' }}
               gap={3}
@@ -225,15 +353,15 @@ const Home = () => {
                 <HStack
                   key={badge}
                   spacing={2}
-                  bg="rgba(255, 255, 255, 0.92)"
-                  border="1px solid rgba(13, 31, 68, 0.10)"
+                  bg="white"
+                  border="1px solid"
+                  borderColor="border.onYellow"
                   px={4}
                   py={2}
                   borderRadius="full"
-                  boxShadow="0 4px 12px rgba(13, 31, 68, 0.06)"
                 >
-                  <Icon as={FiCheckCircle} color="#0E8A5F" boxSize={4} aria-hidden="true" />
-                  <Text fontSize="sm" fontWeight="600" color="#0D1F44">
+                  <Icon as={FiCheckCircle} color="brand.800" boxSize={4} aria-hidden="true" />
+                  <Text fontSize="14px" fontWeight="700" color="ink.900">
                     {badge}
                   </Text>
                 </HStack>
@@ -244,17 +372,15 @@ const Home = () => {
               as={RouterLink}
               to="/fix-it"
               variant="primary"
-              h="54px"
-              px={{ base: 7, md: 10 }}
+              size="lg"
               w={{ base: '100%', sm: 'auto' }}
-              fontSize="md"
-              rightIcon={<Icon as={FiArrowRight} aria-hidden="true" />}
+              rightIcon={<Icon as={FiArrowRight} boxSize={4} aria-hidden="true" />}
             >
               {t('homeCtaBottom')}
             </Button>
           </VStack>
-        </VStack>
-      </Container>
+        </Container>
+      </Box>
     </Box>
   );
 };
